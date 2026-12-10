@@ -1,3 +1,4 @@
+import ast
 import asyncio
 import json
 import logging
@@ -16,6 +17,16 @@ from mcp.client.stdio import stdio_client
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
+
+# The chat model drives the tool-use loop; the extraction model only turns an
+# answer into JSON, so a smaller model is enough there. Both can be overridden
+# in .env. (claude-sonnet-4-5-20250929 is retired on the Udacity Vocareum
+# endpoint, so the defaults use models that are still served there.)
+CHAT_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6")
+EXTRACTION_MODEL = os.getenv("ANTHROPIC_EXTRACTION_MODEL", "claude-haiku-4-5-20251001")
+
+# Upper bound on rounds of tool use for one query, so a confused model cannot loop forever.
+MAX_TOOL_ROUNDS = 10
 
 class ToolDefinition(TypedDict):
     name: str
@@ -51,7 +62,20 @@ class Configuration:
             JSONDecodeError: If configuration file is invalid JSON.
             ValueError: If configuration file is missing required fields.
         """
-        # complete
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                config = json.load(f)
+        except FileNotFoundError:
+            logging.error(f"Configuration file not found: {file_path}")
+            raise
+        except json.JSONDecodeError as e:
+            logging.error(f"Invalid JSON in configuration file {file_path}: {e}")
+            raise
+
+        if "mcpServers" not in config:
+            raise ValueError(f"Configuration file {file_path} is missing the 'mcpServers' field")
+
+        return config
 
     @property
     def anthropic_api_key(self) -> str:
@@ -86,7 +110,11 @@ class Server:
             raise ValueError("The command must be a valid string and cannot be None.")
 
         # complete params
-        server_params = StdioServerParameters()
+        server_params = StdioServerParameters(
+            command=command,
+            args=self.config["args"],
+            env={**os.environ, **self.config["env"]} if self.config.get("env") else None,
+        )
         try:
             stdio_transport = await self.exit_stack.enter_async_context(stdio_client(server_params))
             read, write = stdio_transport
@@ -108,7 +136,19 @@ class Server:
         Raises:
             RuntimeError: If the server is not initialized.
         """
-        # complete
+        if not self.session:
+            raise RuntimeError(f"Server {self.name} not initialized")
+
+        tools_response = await self.session.list_tools()
+        tools: List[ToolDefinition] = []
+        for tool in tools_response.tools:
+            tool_def: ToolDefinition = {
+                "name": tool.name,
+                "description": tool.description,
+                "input_schema": tool.inputSchema,
+            }
+            tools.append(tool_def)
+        return tools
 
     async def execute_tool(
         self,
@@ -132,7 +172,28 @@ class Server:
             RuntimeError: If server is not initialized.
             Exception: If tool execution fails after all retries.
         """
-        # complete
+        if not self.session:
+            raise RuntimeError(f"Server {self.name} not initialized")
+
+        attempt = 0
+        while attempt < retries:
+            try:
+                logging.info(f"Executing {tool_name}...")
+                result = await self.session.call_tool(
+                    name=tool_name,
+                    arguments=arguments,
+                    read_timeout_seconds=timedelta(seconds=60),
+                )
+                return result
+            except Exception as e:
+                attempt += 1
+                logging.warning(f"Error executing {tool_name}: {e}. Attempt {attempt} of {retries}.")
+                if attempt < retries:
+                    logging.info(f"Retrying in {delay} seconds...")
+                    await asyncio.sleep(delay)
+                else:
+                    logging.error(f"{tool_name} failed after {retries} attempts.")
+                    raise
 
     async def cleanup(self) -> None:
         """Clean up server resources."""
@@ -184,7 +245,7 @@ class DataExtractor:
         try:
             response = self.anthropic.messages.create(
                 max_tokens=1024,
-                model='claude-sonnet-4-5-20250929',
+                model=EXTRACTION_MODEL,
                 messages=[{'role': 'user', 'content': prompt}]
             )
             
@@ -232,8 +293,27 @@ class DataExtractor:
             extraction_response = extraction_response.replace("```json\n", "").replace("```", "")
             pricing_data = json.loads(extraction_response)
             
+            def sql_text(value):
+                # Each value sits inside single quotes in the SQL, so double any
+                # quote in it (deepinfra's -> deepinfra''s).
+                return str(value).replace("'", "''")
+
             for plan in pricing_data.get("plans", []):
-                # complete
+                await self.sqlite_server.execute_tool("write_query", {
+                    "query": f"""
+                    INSERT INTO pricing_plans (company_name, plan_name, input_tokens, output_tokens, currency, billing_period, features, limitations, source_query)
+                    VALUES (
+                        '{sql_text(pricing_data.get("company_name", "Unknown"))}',
+                        '{sql_text(plan.get("plan_name", "Unknown Plan"))}',
+                        '{plan.get("input_tokens", 0)}',
+                        '{plan.get("output_tokens", 0)}',
+                        '{sql_text(plan.get("currency", "USD"))}',
+                        '{sql_text(plan.get("billing_period", "unknown"))}',
+                        '{sql_text(json.dumps(plan.get("features", [])))}',
+                        '{sql_text(plan.get("limitations", ""))}',
+                        '{sql_text(user_query)}')
+                    """
+                })
             
             logger.info(f"Stored {len(pricing_data.get('plans', []))} pricing plans")
             
@@ -265,7 +345,7 @@ class ChatSession:
         messages = [{'role': 'user', 'content': query}]
         response = self.anthropic.messages.create(
             max_tokens=2024,
-            model='<ENTER_MODEL_NAME>', 
+            model=CHAT_MODEL,
             tools=self.available_tools,
             messages=messages
         )
@@ -275,16 +355,100 @@ class ChatSession:
         used_web_search = False
         
         process_query = True
+        tool_rounds = 0
         while process_query:
             assistant_content = []
+            tool_results = []
             for content in response.content:
                 if content.type == 'text':
-                    # complete
+                    full_response += content.text + "\n"
+                    print(content.text)
+                    assistant_content.append(content)
                 elif content.type == 'tool_use':
-                    # complete
+                    # 1. keep the tool request in the assistant turn
+                    assistant_content.append(content)
+                    # 2. id, arguments and name of the requested tool
+                    tool_id = content.id
+                    tool_args = content.input
+                    tool_name = content.name
+                    print(f"[tool] {tool_name}({json.dumps(tool_args)[:200]})")
+                    # 3. find the server that offers this tool
+                    server = next(
+                        (s for s in self.servers if s.name == self.tool_to_server.get(tool_name)),
+                        None,
+                    )
+                    if server is None:
+                        tool_results.append({
+                            "type": "tool_result",
+                            "tool_use_id": tool_id,
+                            "content": f"Tool '{tool_name}' is not available on any connected server.",
+                            "is_error": True,
+                        })
+                        continue
+                    # 4. run it there
+                    try:
+                        result = await server.execute_tool(tool_name, tool_args)
+                    except Exception as e:
+                        tool_results.append({
+                            "type": "tool_result",
+                            "tool_use_id": tool_id,
+                            "content": f"Tool '{tool_name}' failed: {e}",
+                            "is_error": True,
+                        })
+                        continue
+                    result_text = self._tool_result_text(result)
+                    if source_url is None:
+                        source_url = self._extract_url_from_result(result_text)
+                    # 5. collect the result for the next user turn
+                    tool_results.append({
+                        "type": "tool_result",
+                        "tool_use_id": tool_id,
+                        "content": self._tool_result_content(result),
+                        "is_error": bool(getattr(result, "isError", False)),
+                    })
+
+            if tool_results:
+                tool_rounds += 1
+                # 6. the assistant turn with every tool request, then one user
+                #    turn with every result, then ask the model again
+                messages.append({'role': 'assistant', 'content': assistant_content})
+                messages.append({'role': 'user', 'content': tool_results})
+                if tool_rounds > MAX_TOOL_ROUNDS:
+                    print(f"Stopping after {MAX_TOOL_ROUNDS} rounds of tool use.")
+                    break
+                response = self.anthropic.messages.create(
+                    max_tokens=2024,
+                    model=CHAT_MODEL,
+                    tools=self.available_tools,
+                    messages=messages
+                )
+            else:
+                # 7. a text-only response means the model is done
+                process_query = False
         
         if self.data_extractor and full_response.strip():
             await self.data_extractor.extract_and_store_data(query, full_response.strip(), source_url)
+
+    @staticmethod
+    def _tool_result_content(result: Any) -> list[dict[str, str]]:
+        """Turn an MCP CallToolResult into content blocks the Messages API accepts.
+
+        MCP content items carry extra fields (annotations, meta) the API does not
+        take, so only the text is passed on; non-text items are described.
+        """
+        blocks = []
+        for item in getattr(result, "content", []) or []:
+            if getattr(item, "type", None) == "text":
+                blocks.append({"type": "text", "text": item.text})
+            else:
+                blocks.append({"type": "text", "text": f"[{getattr(item, 'type', 'unknown')} content omitted]"})
+        return blocks or [{"type": "text", "text": "(no output)"}]
+
+    @staticmethod
+    def _tool_result_text(result: Any) -> str:
+        return "\n".join(
+            item.text for item in getattr(result, "content", []) or [] if getattr(item, "type", None) == "text"
+        )
 
     def _extract_url_from_result(self, result_text: str) -> str | None:
         """Extract URL from tool result."""
@@ -323,7 +487,20 @@ class ChatSession:
             return
             
         try:
-            # complete
+            pricing = await self.sqlite_server.execute_tool("read_query", {
+                "query": "SELECT company_name, plan_name, input_tokens, output_tokens, currency FROM pricing_plans ORDER BY created_at DESC LIMIT 5"
+            })
+
+            print("\nRecently Stored Data:")
+            print("=" * 50)
+
+            print("\nPricing Plans:")
+            # read_query returns the rows as text (a Python list of dicts), so parse it first.
+            rows = ast.literal_eval(pricing.content[0].text)
+            for plan in rows:
+                print(f"  • {plan['company_name']}: {plan['plan_name']} - Input Token ${plan['input_tokens']}, Output Tokens ${plan['output_tokens']}")
+
+            print("=" * 50)
         except Exception as e:
             print(f"Error showing data: {e}")
 
