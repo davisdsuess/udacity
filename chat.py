@@ -18,6 +18,19 @@ import llm_client
 from pathlib import Path
 from typing import Dict, List, Optional
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()  # OPENAI_API_KEY / OPENAI_BASE_URL from .env
+except ImportError:
+    pass
+
+MISSION_OPTIONS = {
+    "all": "All missions",
+    "apollo_11": "Apollo 11",
+    "apollo_13": "Apollo 13",
+    "challenger": "Challenger (STS-51L)",
+}
+
 # RAGAS imports
 try:
     from ragas import SingleTurnSample
@@ -127,7 +140,7 @@ def main():
         
         if not available_backends:
             st.error("No ChromaDB backends found!")
-            st.info("Please run the embedding pipeline first:\n`python run_text_embedding.py`")
+            st.info("Please run the embedding pipeline first:\n`python embedding_pipeline.py --data-path ./data_text`")
             st.stop()
         
         # Backend selection
@@ -168,6 +181,12 @@ def main():
         # Retrieval settings
         st.subheader("🔍 Retrieval Settings")
         n_docs = st.slider("Documents to retrieve", 1, 10, 3)
+        mission_choice = st.selectbox(
+            "Mission filter",
+            options=list(MISSION_OPTIONS.keys()),
+            format_func=lambda x: MISSION_OPTIONS[x],
+            help="Restrict retrieval to one mission (metadata filter)"
+        )
         
         # Evaluation settings
         st.subheader("📊 Evaluation Settings")
@@ -214,7 +233,8 @@ def main():
                 docs_result = retrieve_documents(
                     collection, 
                     prompt, 
-                    n_docs
+                    n_docs,
+                    mission_choice
                 )
                 
                 # Format context
@@ -234,6 +254,13 @@ def main():
                     model_choice
                 )
                 st.markdown(response)
+                if docs_result and docs_result.get("documents") and docs_result["documents"][0]:
+                    with st.expander(f"Sources ({len(docs_result['documents'][0])} chunks)"):
+                        for i, (meta, dist) in enumerate(zip(docs_result["metadatas"][0],
+                                                             docs_result.get("distances", [[None]])[0]), 1):
+                            st.markdown(f"**[Source {i}]** {meta.get('mission', '?')} · "
+                                        f"{meta.get('source', '?')} · chunk {meta.get('chunk_index', '?')}"
+                                        + (f" · distance {dist:.3f}" if isinstance(dist, (int, float)) else ""))
                 
                 # Evaluate response quality if enabled
                 if enable_evaluation and RAGAS_AVAILABLE:
