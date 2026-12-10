@@ -87,6 +87,25 @@ Stop with `Ctrl+C` (or `pkill -f multimodal-moderation`).
 `RUN_EVIDENCE.pdf` (top level) holds the four items the submission instructions ask for:
 the pytest output, the output of one eval run, a screenshot of a flagged message with its
 rationale in the Gradio UI, and a screenshot of the spans in Phoenix.
+[`RUN_EVIDENCE.md`](RUN_EVIDENCE.md) has the same content with the screenshots linked from
+[`evidence/`](evidence/); `python scripts/make_evidence.py` rebuilds both.
+
+Live results (2026-12-10, gemini-2.5-flash-lite via the Udacity proxy, `EVAL_NUM_REPEATS=1`):
+
+| Check | Result |
+|---|---|
+| `uv run pytest tests/ -vv --ignore=tests/test_env_setup.py` | 45 passed |
+| `uv run pytest tests/test_env_setup.py` (live Gemini) | 5 passed |
+| `uv run evals/text/test_cases.py` | 83.3 % of assertions (3 cases) |
+| `uv run evals/image/test_cases.py` | 91.7 % of assertions (3 cases) |
+| Gradio conversation | rude reply flagged with rationale, not sent to the customer agent |
+| Phoenix | `conversation` (`session.id`) → `chat_turn` → `moderate_text` / `moderate_image`, `llm_customer`, `feedback` |
+
+Assertion order per case: flag check, `LLMJudge`, `IsInstance`, `HasRationale`. The three misses
+are model judgement, not wiring: on `text_with_pii` the agent also set `is_unprofessional=True`
+(flag check fails); on `unfriendly_text` the flags are right but the agent's rationale came back
+cut off, so the judge rejected it; on `low_quality_image` the flags are right but the judge did not
+accept the rationale.
 
 ## License and attribution
 
