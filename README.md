@@ -134,10 +134,10 @@ Run on 2026-12-10 against the Udacity Vocareum OpenAI endpoint (`gpt-4.1-mini`, 
 
 Reading the numbers:
 - Faithfulness stays high: answers stick to the retrieved chunks.
-- Response relevancy is 0 for q03, q05 and q07. In those cases retrieval did not surface the passage with the answer, and the model said so instead of guessing (as the system prompt requires). RAGAS scores an answer it judges *noncommittal* as 0, so these zeros are the uncertainty rule working, while the low context precision shows the retrieval miss.
+- Response relevancy is 0 for q03, q05 and q07. In those cases the top-5 chunks did not contain the full answer (landing time and place, the "we've had a problem" call, the complete crew list), and the model said so instead of guessing, as the system prompt requires. RAGAS scores an answer it judges *noncommittal* as 0, so these zeros show the uncertainty rule working on a retrieval gap. Context precision does not catch that gap (q03: 1.000, q07: 0.806): the chunks were on-topic, just not complete. Larger top-k or a re-ranker would be the next step.
 - BLEU/ROUGE are low because the answers paraphrase and cite sources rather than repeat the expected wording.
 
-**Chat** (`streamlit run chat.py`, top-k 3, all missions): answer with source citations and live RAGAS scores in the sidebar.
+**Chat** (`streamlit run chat.py`, top-k 3, all missions): answer with `[Source N]` citations, the retrieved chunks in the *Sources* panel (kept with each answer in the history) and live RAGAS scores in the sidebar.
 
 ![Chat with RAGAS scores](docs/chat_apollo11_alarm.jpg)
 

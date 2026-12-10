@@ -116,6 +116,26 @@ def display_evaluation_metrics(scores: Dict[str, float]):
             # Add progress bar
             st.sidebar.progress(score)
 
+
+def source_lines(docs_result) -> List[str]:
+    """One display line per retrieved chunk: [Source N] mission · source · chunk · distance"""
+    if not (docs_result and docs_result.get("documents") and docs_result["documents"][0]):
+        return []
+    distances = (docs_result.get("distances") or [[None] * len(docs_result["metadatas"][0])])[0]
+    return [
+        f"**[Source {i}]** {meta.get('mission', '?')} · {meta.get('source', '?')} · chunk {meta.get('chunk_index', '?')}"
+        + (f" · distance {dist:.3f}" if isinstance(dist, (int, float)) else "")
+        for i, (meta, dist) in enumerate(zip(docs_result["metadatas"][0], distances), 1)
+    ]
+
+
+def render_sources(sources) -> None:
+    if sources:
+        with st.expander(f"Sources ({len(sources)} chunks)"):
+            for line in sources:
+                st.markdown(line)
+
+
 def main():
     st.title("🚀 NASA Space Mission Chat with Evaluation")
     st.markdown("Chat with AI about NASA space missions with real-time quality evaluation")
@@ -218,6 +238,7 @@ def main():
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
+            render_sources(message.get("sources"))
     
     # Chat input
     if prompt := st.chat_input("Ask about NASA space missions..."):
@@ -254,14 +275,9 @@ def main():
                     model_choice
                 )
                 st.markdown(response)
-                if docs_result and docs_result.get("documents") and docs_result["documents"][0]:
-                    with st.expander(f"Sources ({len(docs_result['documents'][0])} chunks)"):
-                        for i, (meta, dist) in enumerate(zip(docs_result["metadatas"][0],
-                                                             docs_result.get("distances", [[None]])[0]), 1):
-                            st.markdown(f"**[Source {i}]** {meta.get('mission', '?')} · "
-                                        f"{meta.get('source', '?')} · chunk {meta.get('chunk_index', '?')}"
-                                        + (f" · distance {dist:.3f}" if isinstance(dist, (int, float)) else ""))
-                
+                sources = source_lines(docs_result)
+                render_sources(sources)
+
                 # Evaluate response quality if enabled
                 if enable_evaluation and RAGAS_AVAILABLE:
                     with st.spinner("Evaluating response quality..."):
@@ -273,7 +289,9 @@ def main():
                         st.session_state.last_evaluation = evaluation_scores
         
         # Add assistant response to chat history
-        st.session_state.messages.append({"role": "assistant", "content": response})
+        # Sources are kept with the message so they survive the rerun; llm_client only
+        # sends role + content of the history to the model.
+        st.session_state.messages.append({"role": "assistant", "content": response, "sources": sources})
         st.rerun()
 
 
