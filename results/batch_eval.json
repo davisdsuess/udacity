@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "timestamp": "2026-12-10T13:22:32+00:00",
+    "dataset": "evaluation_dataset.txt",
+    "chroma_dir": "./chroma_db_openai",
+    "collection_name": "nasa_space_missions_text",
+    "model": "gpt-4.1-mini",
+    "n_results": 5,
+    "mission_filter": true
+  },
+  "aggregate": {
+    "bleu": {
+      "mean": 0.1079,
+      "min": 0.0,
+      "max": 0.4953,
+      "n": 9
+    },
+    "context_precision": {
+      "mean": 0.6914,
+      "min": 0.0,
+      "max": 1.0,
+      "n": 9
+    },
+    "faithfulness": {
+      "mean": 0.871,
+      "min": 0.7,
+      "max": 1.0,
+      "n": 9
+    },
+    "response_relevancy": {
+      "mean": 0.5819,
+      "min": 0.0,
+      "max": 1.0,
+      "n": 9
+    },
+    "rouge_l": {
+      "mean": 0.2685,
+      "min": 0.1385,
+      "max": 0.6415,
+      "n": 9
+    }
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "overview",
+      "mission": "apollo_11",
+      "question": "What was the purpose of the Apollo 11 mission?",
+      "expected": "The purpose of Apollo 11 was to land men on the lunar surface and to return them safely to Earth. The landing met the national commitment made on May 25, 1961 to land men on the Moon before the end of the decade.",
+      "answer": "The purpose of the Apollo 11 mission was to land men on the lunar surface and return them safely to Earth [Source 1, Source 4]. This mission accomplished the basic objective of the Apollo Program by landing two men on the Moon, deploying experiment packages, collecting lunar material samples, and taking surface photographs before returning safely to Earth [Source 2].",
+      "sources": [
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#19",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#38",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#34",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#20",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#1167"
+      ],
+      "scores": {
+        "response_relevancy": 0.9068,
+        "faithfulness": 1.0,
+        "context_precision": 1.0,
+        "bleu": 0.4953,
+        "rouge_l": 0.5243
+      },
+      "seconds": 25.4
+    },
+    {
+      "id": "q02",
+      "category": "crew",
+      "mission": "apollo_11",
+      "question": "Who were the members of the Apollo 11 crew and what were their roles?",
+      "expected": "Neil A. Armstrong was the Commander, Michael Collins the Command Module Pilot, and Edwin E. \"Buzz\" Aldrin, Jr. the Lunar Module Pilot.",
+      "answer": "The members of the Apollo 11 crew were Neil A. Armstrong, Commander; Michael Collins, Command Module Pilot; and Edwin E. Aldrin, Jr., Lunar Module Pilot [Source 1][Source 2][Source 3].",
+      "sources": [
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#20",
+        "apollo_11/19900066485_textract_full_text#1005",
+        "apollo_11/a11transscript_cm_textract_full_text#5",
+        "apollo_11/19900066485_textract_full_text#1004",
+        "apollo_11/a11transcript_pao_textract_full_text#3023"
+      ],
+      "scores": {
+        "response_relevancy": 0.9318,
+        "faithfulness": 1.0,
+        "context_precision": 1.0,
+        "bleu": 0.0929,
+        "rouge_l": 0.6415
+      },
+      "seconds": 23.1
+    },
+    {
+      "id": "q03",
+      "category": "timeline",
+      "mission": "apollo_11",
+      "question": "When did the Apollo 11 lunar module land on the Moon, and where?",
+      "expected": "The lunar module landed in the Sea of Tranquility at 102:45:40 ground elapsed time on July 20, 1969, about 1100 feet downrange of the planned landing point; Armstrong then reported \"Houston, Tranquility Base here. The Eagle has landed.\"",
+      "answer": "The retrieved documents do not specify the exact date, time, or location of the Apollo 11 lunar module landing on the Moon. They do state that the mission's primary objective was to land men on the lunar surface and return them safely to Earth, which was accomplished by landing two men on the Moon and deploying experiments, collecting samples, and taking photographs [Source 1, Source 3, Source 4]. However, the precise landing time and site are not given in the provided context.",
+      "sources": [
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#20",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#1167",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#34",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#38",
+        "apollo_11/a11transcript_pao_textract_full_text#1386"
+      ],
+      "scores": {
+        "response_relevancy": 0.0,
+        "faithfulness": 0.7,
+        "context_precision": 1.0,
+        "bleu": 0.0573,
+        "rouge_l": 0.1626
+      },
+      "seconds": 27.0
+    },
+    {
+      "id": "q04",
+      "category": "technical",
+      "mission": "apollo_11",
+      "question": "What computer alarm did the Apollo 11 crew report during the powered descent, and how did Mission Control respond?",
+      "expected": "During the descent the crew reported a 1202 program alarm and asked for a reading on it; Mission Control (CAPCOM) answered that they were GO on that alarm, so the descent continued.",
+      "answer": "During the Apollo 11 powered descent, the crew reported a series of five computer program alarms indicating a computer overload condition. The first alarm occurred approximately 5 minutes after ignition, around 5 minutes 16 seconds into the descent. These alarms continued intermittently for more than 4 minutes. Although the alarms suggested possible computer overloading and could cause violations of mission rules such as velocity differences, they did not degrade any primary guidance or control functions. The alarms also interfered somewhat with early assessment of the landing approach by the crew.\n\nMission Control had decided before flight that such bailout-type alarms would not prevent continuation of the descent. Since the alarms did not occur continually and proper computer navigation functions were still being performed, the decision was made to continue the descent despite the alarms. The alarms occasionally precluded monitoring of the computer information display but did not compromise the trajectory or engine performance, which remained nominal [Source 1, Source 2, Source 4, Source 5].",
+      "sources": [
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#276",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#1137",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#275",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#1138",
+        "apollo_11/NASA_NTRS_Archive_19710015566_textract_full_text#137"
+      ],
+      "scores": {
+        "response_relevancy": 0.8286,
+        "faithfulness": 1.0,
+        "context_precision": 1.0,
+        "bleu": 0.0739,
+        "rouge_l": 0.1726
+      },
+      "seconds": 35.5
+    },
+    {
+      "id": "q05",
+      "category": "emergency",
+      "mission": "apollo_13",
+      "question": "What problem did the Apollo 13 crew report around 55 hours 55 minutes into the mission?",
+      "expected": "The crew reported \"Houston, we've had a problem\" with a Main B bus undervolt alarm and a large bang. The pressure in the service module liquid oxygen tank number 2 dropped rapidly and fuel cells 1 and 3 failed shortly afterwards.",
+      "answer": "The retrieved documents do not say what problem the Apollo 13 crew reported around 55 hours 55 minutes into the mission. The closest relevant information is that at 53 hours 55 minutes, the waste water dump and fuel cell purge were complete, but no problem is mentioned at or near 55:55 GET [Source 2].",
+      "sources": [
+        "apollo_13/AS13_PAO_textract_full_text#374",
+        "apollo_13/AS13_PAO_textract_full_text#835",
+        "apollo_13/AS13_PAO_textract_full_text#1263",
+        "apollo_13/AS13_PAO_textract_full_text#801",
+        "apollo_13/AS13_PAO_textract_full_text#348"
+      ],
+      "scores": {
+        "response_relevancy": 0.0,
+        "faithfulness": 0.75,
+        "context_precision": 0.0,
+        "bleu": 0.0435,
+        "rouge_l": 0.1649
+      },
+      "seconds": 26.6
+    },
+    {
+      "id": "q06",
+      "category": "emergency",
+      "mission": "apollo_13",
+      "question": "How did the Apollo 13 crew and Mission Control decide to bring the crew home after the oxygen tank failure?",
+      "expected": "The lunar landing was scrubbed and the mission became a lunar fly-by (deep space abort). Because of the increased load on fuel cell 2 and the dropping pressure in the remaining oxygen tank, the lunar module was used as a lifeboat, using its consumables for life support, and a descent propulsion system burn at about 61 hours 30 minutes put the spacecraft back on a free return trajectory.",
+      "answer": "After the oxygen tank failure on Apollo 13, the crew and Mission Control decided to use the Lunar Module as a lifeboat to bring the crew safely back to Earth. This decision was based on the Lunar Module's available consumables, including oxygen and electrical power, which could support the crew during the return trip. Mission Control instructed the crew to activate procedures related to the Lunar Module, such as going to Activation 12, Step 3 to get the batteries in high taps, indicating preparations to rely on the Lunar Module systems for survival and return. This approach was necessary because the command module was losing oxygen flow, particularly through fuel cell three, and isolating the search tank was intended to preserve oxygen for entry if needed. The crew could also open a tunnel to use oxygen from the Lunar Module if necessary [Source 1], [Source 2], [Source 3].",
+      "sources": [
+        "apollo_13/AS13_PAO_textract_full_text#955",
+        "apollo_13/AS13_PAO_textract_full_text#956",
+        "apollo_13/AS13_PAO_textract_full_text#1002",
+        "apollo_13/AS13_PAO_textract_full_text#3747",
+        "apollo_13/AS13_PAO_textract_full_text#3358"
+      ],
+      "scores": {
+        "response_relevancy": 0.8627,
+        "faithfulness": 0.9167,
+        "context_precision": 0.8333,
+        "bleu": 0.0766,
+        "rouge_l": 0.1651
+      },
+      "seconds": 29.4
+    },
+    {
+      "id": "q07",
+      "category": "crew",
+      "mission": "apollo_13",
+      "question": "Who flew on Apollo 13?",
+      "expected": "Commander Jim Lovell, Command Module Pilot Jack Swigert and Lunar Module Pilot Fred Haise.",
+      "answer": "The retrieved documents do not provide a full crew list for Apollo 13. However, they mention the following astronauts associated with the mission:\n\n- Jack Swigert (reported Fred Haise is inside the lunar module) [Source 4]\n- Fred Haise (inside the lunar module) [Source 4]\n- John Young (backup Commander for this mission) [Source 4]\n\nNo other crew members are named in the provided context.",
+      "sources": [
+        "apollo_13/AS13_PAO_textract_full_text#3344",
+        "apollo_13/AS13_PAO_textract_full_text#3710",
+        "apollo_13/AS13_PAO_textract_full_text#955",
+        "apollo_13/AS13_PAO_textract_full_text#841",
+        "apollo_13/AS13_PAO_textract_full_text#696"
+      ],
+      "scores": {
+        "response_relevancy": 0.0,
+        "faithfulness": 0.8889,
+        "context_precision": 0.8056,
+        "bleu": 0.0,
+        "rouge_l": 0.1579
+      },
+      "seconds": 27.2
+    },
+    {
+      "id": "q08",
+      "category": "disaster analysis",
+      "mission": "challenger",
+      "question": "What did the public affairs commentary report in the moments after the Challenger throttled up during ascent?",
+      "expected": "About 1 minute 15 seconds after launch, shortly after \"Challenger, go with throttle up\", the commentator said flight controllers were looking very carefully at the situation, then \"Obviously a major malfunction\", \"We have no downlink\", and reported that the flight dynamics officer said the vehicle had exploded; contingency procedures were put into effect and recovery forces were checked.",
+      "answer": "The public affairs commentary reported that the ascent phase of Challenger appeared normal through approximately the completion of the roll program and the throttle down, followed by the engine throttle back to 104% shortly after lift-off at 11:38 a.m. Eastern time. This indicated that the shuttle's initial ascent and throttle-up sequence were proceeding nominally before the incident occurred about one minute after ascent [Source 2], [Source 3].",
+      "sources": [
+        "challenger/108-AAG_STS-51L_Mission_Audio_transcript#368",
+        "challenger/108-AAG_STS-51L_Mission_Audio_transcript#343",
+        "challenger/108-AAG_STS-51L_Mission_Audio_transcript#354",
+        "challenger/108-AAG_STS-51L_Mission_Audio_transcript#374",
+        "challenger/108-AAG_STS-51L_Mission_Audio_transcript#49"
+      ],
+      "scores": {
+        "response_relevancy": 0.7076,
+        "faithfulness": 0.75,
+        "context_precision": 0.5833,
+        "bleu": 0.0275,
+        "rouge_l": 0.1385
+      },
+      "seconds": 27.7
+    },
+    {
+      "id": "q09",
+      "category": "crew",
+      "mission": "challenger",
+      "question": "Who were the crew members of the Challenger STS-51L mission?",
+      "expected": "Commander Francis \"Dick\" Scobee, pilot Michael Smith, mission specialists Judith Resnik, Ellison Onizuka and Ronald McNair, payload specialist Greg Jarvis, and teacher-in-space participant Christa McAuliffe.",
+      "answer": "The crew members of the Challenger STS-51L mission were:\n\n- Commander Francis \"Dick\" Scobie\n- Pilot Michael J. Smith\n- Judy Resnick\n- Ronald McNair\n- Ellison Onizuka\n- Gregory Jarvis\n- Christa McAuliffe\n\nThis is confirmed in the mission audio transcripts honoring the crew and reporting on the accident aftermath [Source 1], [Source 2].",
+      "sources": [
+        "challenger/109-AAG_STS-51L_Mission_Audio_transcript#277",
+        "challenger/108-AAG_STS-51L_Mission_Audio_transcript#368",
+        "challenger/107-AAG_STS-51L_Mission_Audio_transcript#41",
+        "challenger/109-AAG_STS-51L_Mission_Audio_transcript#276",
+        "challenger/107-AAG_STS-51L_Mission_Audio_transcript#123"
+      ],
+      "scores": {
+        "response_relevancy": 1.0,
+        "faithfulness": 0.8333,
+        "context_precision": 0.0,
+        "bleu": 0.1044,
+        "rouge_l": 0.2895
+      },
+      "seconds": 28.4
+    }
+  ]
+}

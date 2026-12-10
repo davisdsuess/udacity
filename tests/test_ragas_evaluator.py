@@ -38,7 +38,7 @@ def test_structured_result_and_nan_handling(monkeypatch):
         seen["sample"] = dataset.samples[0]
         return SimpleNamespace(scores=[{"answer_relevancy": 0.91234, "faithfulness": 1.0,
                                         "llm_context_precision_without_reference": math.nan,
-                                        "bleu_score": 0.2, "rouge_score": 0.4}])
+                                        "bleu_score": 0.2, "rouge_score(mode=fmeasure)": 0.4}])
 
     monkeypatch.setattr(ev, "evaluate", fake_evaluate)
     monkeypatch.setattr(ev, "_evaluator_llm", lambda: None)
@@ -60,3 +60,14 @@ def test_evaluation_exception_is_caught(monkeypatch):
     monkeypatch.setattr(ev, "_evaluator_embeddings", lambda: None)
     out = ev.evaluate_response_quality("q", "a", ["c"])
     assert out == {"error": "Evaluation failed: proxy down"}
+
+
+def test_real_ragas_column_names_for_reference_metrics():
+    """BLEU/ROUGE need no LLM, so this runs real RAGAS offline and checks the column mapping."""
+    from ragas import SingleTurnSample, EvaluationDataset, evaluate
+    from ragas.metrics import BleuScore, RougeScore
+    sample = SingleTurnSample(user_input="q", response="the cat sat on the mat",
+                              reference="a cat sat on a mat", retrieved_contexts=["x"])
+    row = evaluate(dataset=EvaluationDataset(samples=[sample]),
+                   metrics=[BleuScore(), RougeScore(rouge_type="rougeL")], show_progress=False).scores[0]
+    assert set(row) <= set(ev.METRIC_LABELS), f"unmapped RAGAS columns: {set(row) - set(ev.METRIC_LABELS)}"

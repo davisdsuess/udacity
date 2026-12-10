@@ -28,6 +28,7 @@ METRIC_LABELS = {
     "llm_context_precision_without_reference": "context_precision",  # LLM, no reference needed
     "bleu_score": "bleu",                            # needs a reference answer
     "rouge_score": "rouge_l",                        # needs a reference answer
+    "rouge_score(mode=fmeasure)": "rouge_l",         # column name RAGAS 0.4 uses in evaluate() results
     "non_llm_context_precision_with_reference": "context_precision_vs_reference",  # needs reference contexts
 }
 

@@ -1,0 +1,12 @@
+2026-12-10 14:13:19,193 - INFO - Initializing ChromaDB Embedding Pipeline...
+2026-12-10 14:13:19,578 - INFO - Collection 'nasa_space_missions_text' at './chroma_db_openai' (17872 documents, model=text-embedding-3-small, chunk_size=500, chunk_overlap=100)
+Collection statistics (./chroma_db_openai / nasa_space_missions_text)
+  total_documents: 17872
+  missions: {'apollo_11': 9598, 'apollo_13': 7101, 'challenger': 1173}
+  data_types: {'textract_extracted': 11172, 'transcript': 6700}
+  document_categories: {'technical_report': 1109, 'nasa_archive': 1487, 'public_affairs_officer': 6935, 'technical': 5564, 'flight_plan': 674, 'command_module': 930, 'mission_audio': 1173}
+  file_types: {'text': 17872}
+  collection_name: nasa_space_missions_text
+  unique_source_files: 12
+  avg_chunk_length: 448.2
+  max_chunk_length: 500

@@ -88,7 +88,7 @@ python batch_evaluate.py --dataset evaluation_dataset.txt --n-results 5
 | `bleu`, `rouge_l` | expected answer (`reference=`) | RAGAS `BleuScore`, `RougeScore(rougeL)` |
 | `context_precision_vs_reference` | reference contexts (`reference_contexts=`) | RAGAS `NonLLMContextPrecisionWithReference` |
 
-The chat computes the first three; the batch run adds BLEU and ROUGE-L against the expected answers. Evaluator model: `gpt-4.1-mini`, embeddings: `text-embedding-3-small`. Bad input (empty question or answer, missing or non-list contexts, an error message instead of an answer) returns `{"error": "..."}` instead of raising.
+The chat computes the first three; the batch run adds BLEU and ROUGE-L against the expected answers (RAGAS reports ROUGE as `rouge_score(mode=fmeasure)`; both column names map to `rouge_l`). Evaluator model: `gpt-4.1-mini`, embeddings: `text-embedding-3-small`. Bad input (empty question or answer, missing or non-list contexts, an error message instead of an answer) returns `{"error": "..."}` instead of raising.
 
 ## Tests
 
@@ -118,9 +118,30 @@ The offline tests (no network, OpenAI replaced by fakes) cover chunk size limits
 
 ## Live results
 
-<!-- LIVE-RESULTS-PLACEHOLDER: filled in after the live run (pipeline stats, batch evaluation aggregate, chat screenshot). -->
+Run on 2026-12-10 against the Udacity Vocareum OpenAI endpoint (`gpt-4.1-mini`, `text-embedding-3-small`). Raw output in [`results/`](results/).
 
-_Not yet run against the live API._
+**Vector store** ([`results/pipeline_run.txt`](results/pipeline_run.txt), [`results/stats_only.txt`](results/stats_only.txt)): 12 files → 17,872 chunks (Apollo 11: 9,598, Apollo 13: 7,101, Challenger: 1,173), average chunk length 448 characters, maximum exactly 500. A second run with `--update-mode skip` ([`results/pipeline_rerun_skip.txt`](results/pipeline_rerun_skip.txt)) skipped all 17,872 chunks and made no embedding calls.
+
+**Batch evaluation** ([`results/batch_eval.md`](results/batch_eval.md), top-k 5, mission filter on, 9 questions):
+
+| Metric | Mean | Min | Max |
+|---|---|---|---|
+| faithfulness | 0.871 | 0.700 | 1.000 |
+| context_precision | 0.691 | 0.000 | 1.000 |
+| response_relevancy | 0.582 | 0.000 | 1.000 |
+| rouge_l | 0.269 | 0.139 | 0.641 |
+| bleu | 0.108 | 0.000 | 0.495 |
+
+Reading the numbers:
+- Faithfulness stays high: answers stick to the retrieved chunks.
+- Response relevancy is 0 for q03, q05 and q07. In those cases retrieval did not surface the passage with the answer, and the model said so instead of guessing (as the system prompt requires). RAGAS scores an answer it judges *noncommittal* as 0, so these zeros are the uncertainty rule working, while the low context precision shows the retrieval miss.
+- BLEU/ROUGE are low because the answers paraphrase and cite sources rather than repeat the expected wording.
+
+**Chat** (`streamlit run chat.py`, top-k 3, all missions): answer with source citations and live RAGAS scores in the sidebar.
+
+![Chat with RAGAS scores](docs/chat_apollo11_alarm.jpg)
+
+When the retrieved chunks do not cover the question, the answer says what the documents do and do not show (relevancy 0 as above): [`docs/chat_apollo13_noncommittal.jpg`](docs/chat_apollo13_noncommittal.jpg).
 
 ## Credits and license
 
