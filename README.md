@@ -74,7 +74,7 @@ Stop with `Ctrl+C` (or `pkill -f multimodal-moderation`).
 | Text agent detects PII / unprofessional / unfriendly, returns `TextModerationResult` | `agents/text_agent.py:text_moderation_agent`, `moderate_text` |
 | Image agent wraps bytes in `BinaryContent`, returns `ImageModerationResult` | `agents/image_agent.py:moderate_image` |
 | `gr.ChatInterface` with text + file uploads | `gradio_app.py:create_chat_interface` (`multimodal=True`, `MultimodalTextbox(file_types=["image","video","audio"])`) |
-| Every message and file moderated before it is shown or sent | `gradio_app.py:ChatSessionWithTracing.chat_with_gemini` → `check_content_safety` |
+| Every message and file moderated before anything is sent to the customer agent (the trainee's own text appears in the chat as typed, as in the starter's ChatInterface; the verdict appears in the feedback panel) | `gradio_app.py:ChatSessionWithTracing.chat_with_gemini` → `check_content_safety` |
 | Flagged message shown with rationale, not sent to the customer agent | `chat_with_gemini` returns early with the rationale to `feedback_display` |
 | Async `customer_agent.run(...)` with prior conversation | `chat_with_gemini` (`message_history=past_messages`, `past_messages_state` in `additional_inputs`/`additional_outputs`) |
 | Spans `moderate_text`, `chat_turn`, `conversation` (with `session.id`), `feedback` via the tracer from `tracing.py` | `check_content_safety`, `chat_with_gemini`, `ChatSessionWithTracing.__init__`, `_record_feedback` |
@@ -95,7 +95,7 @@ Live results (2026-12-10, gemini-2.5-flash-lite via the Udacity proxy, `EVAL_NUM
 | Check | Result |
 |---|---|
 | `uv run pytest tests/ -vv --ignore=tests/test_env_setup.py` | 45 passed |
-| `uv run pytest tests/test_env_setup.py` (live Gemini) | 5 passed |
+| `uv run pytest tests/test_env_setup.py` (live Gemini) | 5 passed ([`evidence/env_setup_test_output.txt`](evidence/env_setup_test_output.txt)) |
 | `uv run evals/text/test_cases.py` | 83.3 % of assertions (3 cases) |
 | `uv run evals/image/test_cases.py` | 91.7 % of assertions (3 cases) |
 | Gradio conversation | rude reply flagged with rationale, not sent to the customer agent |
@@ -106,6 +106,8 @@ are model judgement, not wiring: on `text_with_pii` the agent also set `is_unpro
 (flag check fails); on `unfriendly_text` the flags are right but the agent's rationale came back
 cut off, so the judge rejected it; on `low_quality_image` the flags are right but the judge did not
 accept the rationale.
+
+The feedback text reads "Content flagged: Content flagged: …" because the starter code adds that prefix both in `check_content_safety` and in `chat_with_gemini`; I left the starter lines unchanged.
 
 ## License and attribution
 
