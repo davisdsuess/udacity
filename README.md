@@ -27,8 +27,8 @@ the prices it found in SQLite.
 | [starter_server.py](starter_server.py) | Custom MCP server (FastMCP). `scrape_websites` scrapes each URL with Firecrawl, writes `scraped_content/{provider}_{format}.txt` and keeps `scraped_content/scraped_metadata.json` up to date; returns the providers that succeeded. `extract_scraped_info` finds a provider by name, URL or domain and returns its metadata plus the saved content as JSON. |
 | [starter_client.py](starter_client.py) | MCP client. Loads `server_config.json`, starts the three servers over stdio, gives Claude all their tools, runs the tool-use loop, and after each answer has Claude extract the pricing plans and stores them through the SQLite server. `show data` prints the five newest rows. |
 | [server_config.json](server_config.json) | The three MCP servers: `llm_inference` (this repo's server), `sqlite`, `filesystem`. |
-| [tests/](tests/) | 26 unit tests with Firecrawl, MCP sessions and Claude replaced by fakes. |
-| [evidence.md](evidence.md) | Output of the three required test runs. |
+| [tests/](tests/) | 34 unit tests with Firecrawl, MCP sessions and Claude replaced by fakes. |
+| [evidence.md](evidence.md) | The three required test runs (scrape, comparison, `show data`), with screenshots in [evidence/](evidence/). |
 
 ## Setup
 
@@ -79,6 +79,21 @@ uv run pytest
   Messages API does not accept, so the client passes on only their text. Errors from a tool, or a
   tool no server offers, go back to Claude as a `tool_result` with `is_error`, so the model can
   recover instead of the query failing.
+- **System prompt.** Every question starts without memory, so in a first test run Claude scraped
+  again for the comparison question, guessed wrong URLs and overwrote the good data. The client
+  now sends a system prompt that lists the providers already in `scraped_metadata.json` and tells
+  Claude to read them with `extract_scraped_info` and to scrape only what is missing (the course
+  notes recommend this to save API credit).
+- **Size cap for tool results.** `extract_scraped_info` returns markdown *and* HTML, as the rubric
+  asks; DeepInfra's page alone is ~350 KB (~100k tokens). The client sends at most 60,000
+  characters of one tool result to Claude. Markdown comes first in the JSON, so the full price
+  table survives and only HTML is cut.
+- **Extraction.** For a comparison Claude's extraction step returns a list of companies, not one
+  object; both shapes are stored. JSON is parsed from the first `{` or `[`, and the extraction
+  call has `max_tokens=4096` (1024 cut off the JSON for four providers).
+- **Retry on unreadable API responses.** The Vocareum proxy sometimes answers HTTP 200 with extra
+  bytes after the JSON body (`JSONDecodeError: Extra data`), mostly on long answers. The client
+  retries such a call up to twice.
 - **Loop guard.** One query stops after 10 rounds of tool use.
 - **Matching in `extract_scraped_info`.** Name, URL and domain are compared case-insensitively and
   without scheme, `www.`, `#fragment` or trailing slash, so `cloudrift.ai` finds

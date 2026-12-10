@@ -228,3 +228,90 @@ async def test_show_stored_data_prints_rows(capsys):
     out = capsys.readouterr().out
     assert "Recently Stored Data:" in out
     assert "• DeepInfra: DeepSeek-V3 - Input Token $0.38, Output Tokens $0.89" in out
+
+
+def test_long_tool_results_are_truncated(monkeypatch):
+    monkeypatch.setattr(starter_client, "MAX_TOOL_RESULT_CHARS", 100)
+    result = SimpleNamespace(content=[SimpleNamespace(type="text", text="m" * 80 + "h" * 500)])
+
+    [block] = ChatSession._tool_result_content(result)
+
+    assert block["text"].startswith("m" * 80 + "h" * 20)
+    assert "[... truncated 480 characters ...]" in block["text"]
+
+
+def test_short_tool_results_are_unchanged():
+    result = SimpleNamespace(content=[SimpleNamespace(type="text", text="short")])
+
+    assert ChatSession._tool_result_content(result) == [{"type": "text", "text": "short"}]
+
+
+def test_system_prompt_lists_scraped_providers(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "scraped_content").mkdir()
+    (tmp_path / "scraped_content" / "scraped_metadata.json").write_text(json.dumps({
+        "deepinfra": {"url": "https://deepinfra.com/pricing", "scraped_at": "2026-12-10T08:55:15", "success": True},
+        "broken": {"url": "https://broken.example", "success": False},
+    }))
+
+    prompt = ChatSession._system_prompt()
+
+    assert "- deepinfra: https://deepinfra.com/pricing (scraped 2026-12-10T08:55)" in prompt
+    assert "broken" not in prompt
+
+
+def test_system_prompt_without_scrapes(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+
+    assert "Nothing has been scraped yet." in ChatSession._system_prompt()
+
+
+async def test_extract_and_store_handles_several_companies():
+    sqlite = RecordingServer()
+    extractor = DataExtractor(sqlite, anthropic_client=None)
+
+    async def fake_extraction(prompt):
+        return "Here you go:\n" + json.dumps([
+            {"company_name": "DeepInfra", "plans": [{"plan_name": "DeepSeek-V3", "input_tokens": 0.32, "output_tokens": 0.89}]},
+            {"company_name": "CloudRift", "plans": [{"plan_name": "Qwen3.8-27B-FP8", "input_tokens": 0.15, "output_tokens": 1.0}]},
+        ]) + "\n{\"trailing\": true}"
+    extractor._get_structured_extraction = fake_extraction
+
+    await extractor.extract_and_store_data("Compare", "answer")
+
+    assert len(sqlite.queries) == 2
+    assert "'DeepInfra'" in sqlite.queries[0][1] and "'CloudRift'" in sqlite.queries[1][1]
+
+
+async def test_extract_and_store_survives_garbage():
+    sqlite = RecordingServer()
+    extractor = DataExtractor(sqlite, anthropic_client=None)
+
+    async def fake_extraction(prompt):
+        return "no json here"
+    extractor._get_structured_extraction = fake_extraction
+
+    await extractor.extract_and_store_data("q", "a")  # must not raise
+
+    assert sqlite.queries == []
+
+
+def test_call_with_retry_retries_unreadable_response():
+    calls = []
+
+    def create(**kwargs):
+        calls.append(kwargs)
+        if len(calls) == 1:
+            raise json.JSONDecodeError("Extra data", "{} x", 3)
+        return "ok"
+
+    assert starter_client.call_with_retry(create, model="m") == "ok"
+    assert calls == [{"model": "m"}, {"model": "m"}]
+
+
+def test_call_with_retry_gives_up():
+    def create(**kwargs):
+        raise json.JSONDecodeError("Extra data", "{} x", 3)
+
+    with pytest.raises(json.JSONDecodeError):
+        starter_client.call_with_retry(create, attempts=2)

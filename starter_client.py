@@ -28,6 +28,47 @@ EXTRACTION_MODEL = os.getenv("ANTHROPIC_EXTRACTION_MODEL", "claude-haiku-4-5-202
 # Upper bound on rounds of tool use for one query, so a confused model cannot loop forever.
 MAX_TOOL_ROUNDS = 10
 
+# A scraped page comes back as markdown *and* HTML; some pricing pages are
+# 300 KB of HTML (~100k tokens). Cap what one tool result sends to Claude so a
+# comparison across providers stays inside the context window and the budget.
+# The markdown comes first in extract_scraped_info's JSON, so it survives.
+MAX_TOOL_RESULT_CHARS = 60_000
+
+SCRAPE_METADATA_FILE = Path("scraped_content") / "scraped_metadata.json"
+
+
+def call_with_retry(create, attempts: int = 3, **kwargs):
+    """Call the Messages API, retrying when the reply body is not valid JSON.
+
+    The Udacity Vocareum proxy sometimes answers HTTP 200 with a body that has
+    extra bytes after the JSON, so the SDK cannot parse it. That is a transport
+    glitch, not a model error, so the same request is simply sent again.
+    """
+    for attempt in range(1, attempts + 1):
+        try:
+            return create(**kwargs)
+        except json.JSONDecodeError as e:
+            if attempt == attempts:
+                raise
+            logging.warning(f"Unreadable API response ({e}); retrying ({attempt}/{attempts - 1})")
+
+SYSTEM_PROMPT = """You are PriceScout, an analyst who researches what LLM inference providers charge.
+
+Each question starts without memory of earlier questions, so check what is already stored:
+- Pages that were already scraped are listed below. To answer about one of them, call
+  extract_scraped_info with its provider name. Do not scrape it again unless the user asks
+  you to scrape or refresh it.
+- Only call scrape_websites for a provider that is not listed, using the URL the user gave.
+  Never invent URLs.
+- When the user only asks you to scrape, report which providers succeeded and how many
+  out of how many; do not read the scraped content until a question needs it.
+- The SQLite table pricing_plans holds prices extracted from earlier answers (read_query).
+
+Quote prices exactly as the page states them, with units (for example "$0.32 per 1M input
+tokens"). If a page does not list the model asked about, say so plainly instead of guessing.
+
+{scraped}"""
+
 class ToolDefinition(TypedDict):
     name: str
     description: str
@@ -243,8 +284,9 @@ class DataExtractor:
     async def _get_structured_extraction(self, prompt: str) -> str:
         """Use Claude to extract structured data."""
         try:
-            response = self.anthropic.messages.create(
-                max_tokens=1024,
+            response = call_with_retry(
+                self.anthropic.messages.create,
+                max_tokens=4096,
                 model=EXTRACTION_MODEL,
                 messages=[{'role': 'user', 'content': prompt}]
             )
@@ -260,7 +302,16 @@ class DataExtractor:
             logging.error(f"Error in structured extraction: {e}")
             return '{"error": "extraction failed"}'
     
-    async def extract_and_store_data(self, user_query: str, llm_response: str, 
+    @staticmethod
+    def _parse_json(text: str) -> Any:
+        """Parse the first JSON object or array in text, ignoring anything around it."""
+        starts = [i for i in (text.find("{"), text.find("[")) if i != -1]
+        if not starts:
+            raise ValueError("No JSON found in extraction response")
+        value, _ = json.JSONDecoder().raw_decode(text[min(starts):])
+        return value
+
+    async def extract_and_store_data(self, user_query: str, llm_response: str,
                                    source_url: str = None) -> None:
         """Extract structured data from LLM response and store it."""
         try:            
@@ -286,36 +337,47 @@ class DataExtractor:
                 ]
             }}
             
+            input_tokens and output_tokens are the price in USD per 1 million tokens.
+            Only include plans for which the text states a price.
+            If the text covers several companies, return a JSON array with one such object per company.
+
             Return only valid JSON, no other text. Do not return your response enclosed in ```json```
             """
-            
+
             extraction_response = await self._get_structured_extraction(extraction_prompt)
             extraction_response = extraction_response.replace("```json\n", "").replace("```", "")
-            pricing_data = json.loads(extraction_response)
-            
+            parsed = self._parse_json(extraction_response)
+            # One company comes back as an object, a comparison as a list of them.
+            companies = parsed if isinstance(parsed, list) else [parsed]
+
             def sql_text(value):
                 # Each value sits inside single quotes in the SQL, so double any
                 # quote in it (deepinfra's -> deepinfra''s).
                 return str(value).replace("'", "''")
 
-            for plan in pricing_data.get("plans", []):
-                await self.sqlite_server.execute_tool("write_query", {
-                    "query": f"""
-                    INSERT INTO pricing_plans (company_name, plan_name, input_tokens, output_tokens, currency, billing_period, features, limitations, source_query)
-                    VALUES (
-                        '{sql_text(pricing_data.get("company_name", "Unknown"))}',
-                        '{sql_text(plan.get("plan_name", "Unknown Plan"))}',
-                        '{plan.get("input_tokens", 0)}',
-                        '{plan.get("output_tokens", 0)}',
-                        '{sql_text(plan.get("currency", "USD"))}',
-                        '{sql_text(plan.get("billing_period", "unknown"))}',
-                        '{sql_text(json.dumps(plan.get("features", [])))}',
-                        '{sql_text(plan.get("limitations", ""))}',
-                        '{sql_text(user_query)}')
-                    """
-                })
-            
-            logger.info(f"Stored {len(pricing_data.get('plans', []))} pricing plans")
+            stored = 0
+            for pricing_data in companies:
+                if not isinstance(pricing_data, dict):
+                    continue
+                for plan in pricing_data.get("plans", []):
+                    await self.sqlite_server.execute_tool("write_query", {
+                        "query": f"""
+                        INSERT INTO pricing_plans (company_name, plan_name, input_tokens, output_tokens, currency, billing_period, features, limitations, source_query)
+                        VALUES (
+                            '{sql_text(pricing_data.get("company_name", "Unknown"))}',
+                            '{sql_text(plan.get("plan_name", "Unknown Plan"))}',
+                            '{plan.get("input_tokens", 0)}',
+                            '{plan.get("output_tokens", 0)}',
+                            '{sql_text(plan.get("currency", "USD"))}',
+                            '{sql_text(plan.get("billing_period", "unknown"))}',
+                            '{sql_text(json.dumps(plan.get("features", [])))}',
+                            '{sql_text(plan.get("limitations", ""))}',
+                            '{sql_text(user_query)}')
+                        """
+                    })
+                    stored += 1
+
+            logger.info(f"Stored {stored} pricing plans")
             
         except Exception as e:
             logging.error(f"Error extracting pricing data: {e}")
@@ -340,12 +402,31 @@ class ChatSession:
             except Exception as e:
                 logging.warning(f"Warning during final cleanup: {e}")
 
+    @staticmethod
+    def _system_prompt() -> str:
+        """The system prompt, listing the providers that are already scraped."""
+        try:
+            with open(SCRAPE_METADATA_FILE, "r", encoding="utf-8") as f:
+                metadata = json.load(f)
+        except (FileNotFoundError, json.JSONDecodeError):
+            metadata = {}
+        scraped = [
+            f"- {name}: {entry.get('url', '')} (scraped {entry.get('scraped_at', '?')[:16]})"
+            for name, entry in metadata.items()
+            if entry.get("success")
+        ]
+        listing = "Already scraped:\n" + "\n".join(scraped) if scraped else "Nothing has been scraped yet."
+        return SYSTEM_PROMPT.format(scraped=listing)
+
     async def process_query(self, query: str) -> None:
         """Process a user query and extract/store relevant data."""
         messages = [{'role': 'user', 'content': query}]
-        response = self.anthropic.messages.create(
+        system_prompt = self._system_prompt()
+        response = call_with_retry(
+            self.anthropic.messages.create,
             max_tokens=2024,
             model=CHAT_MODEL,
+            system=system_prompt,
             tools=self.available_tools,
             messages=messages
         )
@@ -416,9 +497,11 @@ class ChatSession:
                 if tool_rounds > MAX_TOOL_ROUNDS:
                     print(f"Stopping after {MAX_TOOL_ROUNDS} rounds of tool use.")
                     break
-                response = self.anthropic.messages.create(
+                response = call_with_retry(
+                    self.anthropic.messages.create,
                     max_tokens=2024,
                     model=CHAT_MODEL,
+                    system=system_prompt,
                     tools=self.available_tools,
                     messages=messages
                 )
@@ -437,9 +520,15 @@ class ChatSession:
         take, so only the text is passed on; non-text items are described.
         """
         blocks = []
+        budget = MAX_TOOL_RESULT_CHARS
         for item in getattr(result, "content", []) or []:
             if getattr(item, "type", None) == "text":
-                blocks.append({"type": "text", "text": item.text})
+                text = item.text
+                if len(text) > budget:
+                    logging.info(f"Tool result truncated from {len(text)} to {budget} characters")
+                    text = text[:budget] + f"\n[... truncated {len(text) - budget} characters ...]"
+                budget = max(budget - len(text), 0)
+                blocks.append({"type": "text", "text": text})
             else:
                 blocks.append({"type": "text", "text": f"[{getattr(item, 'type', 'unknown')} content omitted]"})
         return blocks or [{"type": "text", "text": "(no output)"}]
@@ -478,6 +567,7 @@ class ChatSession:
                 print("\nExiting...")
                 break
             except Exception as e:
+                logging.exception("Query failed")
                 print(f"\nError: {str(e)}")
 
     async def show_stored_data(self) -> None:
