@@ -1,0 +1,21 @@
+
+Solving Air Cargo Problem 3 using greedy_best_first_graph_search with h_pg_maxlevel...
+
+# Actions   Expansions   Goal Tests   New Nodes
+    88          21          23         195    
+
+Plan length: 13  Time elapsed in seconds: 4.28719025
+Load(C1, P1, SFO)
+Load(C2, P2, JFK)
+Fly(P2, JFK, ORD)
+Fly(P1, SFO, ATL)
+Load(C3, P1, ATL)
+Load(C4, P2, ORD)
+Fly(P1, ATL, SFO)
+Fly(P2, ORD, SFO)
+Fly(P1, SFO, JFK)
+Unload(C4, P2, SFO)
+Unload(C3, P1, JFK)
+Unload(C2, P2, SFO)
+Unload(C1, P1, JFK)
+

@@ -19,8 +19,8 @@ class ActionLayer(BaseActionLayer):
         --------
         layers.ActionNode
         """
-        # TODO: implement this function
-        raise NotImplementedError
+        effects_b = self.children[actionB]
+        return any(~effect in effects_b for effect in self.children[actionA])
 
 
     def _interference(self, actionA, actionB):
@@ -34,8 +34,8 @@ class ActionLayer(BaseActionLayer):
         --------
         layers.ActionNode
         """
-        # TODO: implement this function
-        raise NotImplementedError
+        return (any(~effect in self.parents[actionB] for effect in self.children[actionA])
+                or any(~effect in self.parents[actionA] for effect in self.children[actionB]))
 
     def _competing_needs(self, actionA, actionB):
         """ Return True if any preconditions of the two actions are pairwise mutex in the parent layer
@@ -49,8 +49,9 @@ class ActionLayer(BaseActionLayer):
         layers.ActionNode
         layers.BaseLayer.parent_layer
         """
-        # TODO: implement this function
-        raise NotImplementedError
+        return any(self.parent_layer.is_mutex(precond_a, precond_b)
+                   for precond_a in self.parents[actionA]
+                   for precond_b in self.parents[actionB])
 
 
 class LiteralLayer(BaseLiteralLayer):
@@ -66,13 +67,13 @@ class LiteralLayer(BaseLiteralLayer):
         --------
         layers.BaseLayer.parent_layer
         """
-        # TODO: implement this function
-        raise NotImplementedError
+        return all(self.parent_layer.is_mutex(action_a, action_b)
+                   for action_a in self.parents[literalA]
+                   for action_b in self.parents[literalB])
 
     def _negation(self, literalA, literalB):
         """ Return True if two literals are negations of each other """
-        # TODO: implement this function
-        raise NotImplementedError
+        return literalA == ~literalB
 
 
 class PlanningGraph:
@@ -135,8 +136,21 @@ class PlanningGraph:
         --------
         Russell-Norvig 10.3.1 (3rd Edition)
         """
-        # TODO: implement this function
-        raise NotImplementedError
+        # Grow the graph one level at a time and record the first level at
+        # which each goal appears; stop as soon as every goal has a cost.
+        costs = {}
+        level = 0
+        while True:
+            layer = self.literal_layers[-1]
+            for goal in self.goal:
+                if goal not in costs and goal in layer:
+                    costs[goal] = level
+            if len(costs) == len(self.goal):
+                return sum(costs.values())
+            if self._is_leveled:
+                return float('inf')  # some goal can never be reached
+            self._extend()
+            level += 1
 
     def h_maxlevel(self):
         """ Calculate the max level heuristic for the planning graph
@@ -165,8 +179,17 @@ class PlanningGraph:
         -----
         WARNING: you should expect long runtimes using this heuristic with A*
         """
-        # TODO: implement maxlevel heuristic
-        raise NotImplementedError
+        # Incremental version of MaxLevel from pseudocode/heuristics.md: the
+        # first level that contains every goal is the largest level cost.
+        level = 0
+        while True:
+            layer = self.literal_layers[-1]
+            if all(goal in layer for goal in self.goal):
+                return level
+            if self._is_leveled:
+                return float('inf')
+            self._extend()
+            level += 1
 
     def h_setlevel(self):
         """ Calculate the set level heuristic for the planning graph
@@ -190,8 +213,17 @@ class PlanningGraph:
         -----
         WARNING: you should expect long runtimes using this heuristic on complex problems
         """
-        # TODO: implement setlevel heuristic
-        raise NotImplementedError
+        level = 0
+        while True:
+            layer = self.literal_layers[-1]
+            if all(goal in layer for goal in self.goal):
+                if not any(layer.is_mutex(goal_a, goal_b)
+                           for goal_a, goal_b in combinations(self.goal, 2)):
+                    return level
+            if self._is_leveled:
+                return float('inf')
+            self._extend()
+            level += 1
 
     ##############################################################################
     #                     DO NOT MODIFY CODE BELOW THIS LINE                     #

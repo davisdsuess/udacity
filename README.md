@@ -1,3 +1,44 @@
+# Forward-Planning Agent: Air Cargo (Udacity AI Nanodegree nd898, Project 2)
+
+Planning-graph mutexes and heuristics for progression search, plus the search
+experiments and report. The first commit of this repo is the unchanged Udacity
+starter; Udacity's original README follows below.
+
+## Deliverables
+
+| File | Content |
+|---|---|
+| `my_planning_graph.py` | `_inconsistent_effects`, `_interference`, `_competing_needs`, `_inconsistent_support`, `_negation`, `h_levelsum`, `h_maxlevel`, `h_setlevel` (the heuristics grow the graph one level at a time instead of filling it) |
+| `report.pdf` | Charts and tables (expansions, time, plan length vs. number of actions), discussion, answers to the three questions |
+| `experiments/` | `run_experiments.py` (runs `run_search.py` per problem/search with a timeout), `results.csv`, raw output of every run |
+| `report/` | `analysis.md` (report text), `make_report.py` and `html2pdf.sh` (build `report.pdf`) |
+
+## Results in short
+
+All 35 unit tests pass (`python -m unittest -v`). All 11 searches ran on problems 1–4. The only runs that did not finish were A\* with `h_pg_maxlevel` and with `h_pg_setlevel` on problem 4, stopped after 45 minutes each.
+
+| Problem (actions) | BFS expansions | Greedy + unmet goals | A\* + levelsum | Optimal plan |
+|---|---|---|---|---|
+| P1 (20) | 43 | 7 | 28 | 6 |
+| P2 (72) | 3,343 | 17 | 357 | 9 |
+| P3 (88) | 14,663 | 25 | 369 | 12 |
+| P4 (104) | 99,736 | 29 | 1,208 | 14 |
+
+## Running
+
+The starter's `layers.py` imports `collections.MutableSet`, which was removed in
+Python 3.10, so run the project with Python ≤ 3.9 (here: macOS `/usr/bin/python3`, 3.9.6):
+
+```
+python3 -m unittest -v
+python3 experiments/run_experiments.py --workers 3 --timeout 2700 1:1-11 2:1-11 3:1-11 4:1-11
+python3 report/make_report.py && sh report/html2pdf.sh "$PWD/report/report.html" "$PWD/report.pdf"   # needs pandas, matplotlib, markdown, Chrome
+```
+
+---
+
+## Original project README (Udacity)
+
 
 ## Introduction
 Planning is an important topic in AI because intelligent agents are expected to automatically plan their own actions in uncertain domains. Planning and scheduling systems are commonly used in automation and logistics operations, robotics and self-driving cars, and for aerospace applications like the Hubble telescope and NASA Mars rovers.
