@@ -1,0 +1,10 @@
+resnet18 ep 1 train 3.340 val 2.420 acc 0.500 17s
+resnet18 ep 2 train 2.293 val 1.807 acc 0.596 16s
+resnet18 ep 3 train 1.865 val 1.562 acc 0.640 16s
+resnet18 ep 4 train 1.655 val 1.417 acc 0.673 16s
+resnet18 ep 5 train 1.506 val 1.318 acc 0.683 16s
+resnet18 ep 6 train 1.410 val 1.277 acc 0.692 16s
+resnet18 ep 7 train 1.340 val 1.227 acc 0.704 17s
+resnet18 ep 8 train 1.259 val 1.181 acc 0.699 16s
+resnet18 ep 9 train 1.221 val 1.168 acc 0.704 16s
+resnet18 ep10 train 1.175 val 1.142 acc 0.713 16s

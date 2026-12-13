@@ -1,0 +1,10 @@
+resnet50 ep 1 train 2.985 val 1.858 acc 0.584 28s
+resnet50 ep 2 train 1.822 val 1.435 acc 0.641 27s
+resnet50 ep 3 train 1.493 val 1.286 acc 0.668 28s
+resnet50 ep 4 train 1.316 val 1.191 acc 0.695 28s
+resnet50 ep 5 train 1.212 val 1.133 acc 0.701 27s
+resnet50 ep 6 train 1.129 val 1.082 acc 0.707 27s
+resnet50 ep 7 train 1.055 val 1.059 acc 0.715 28s
+resnet50 ep 8 train 1.006 val 1.038 acc 0.730 28s
+resnet50 ep 9 train 0.997 val 1.028 acc 0.727 27s
+resnet50 ep10 train 0.966 val 1.042 acc 0.728 27s
