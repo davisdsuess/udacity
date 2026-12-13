@@ -1,229 +1,70 @@
-# Building a Neural Network for Diabetes Risk Prediction
+# Diabetes Risk Prediction with PyTorch
 
-In this project, you will build and optimize a neural network to predict diabetes risk using real-world public health data. You’ll develop a complete machine learning workflow, from exploratory data analysis through model tuning and evaluation, designed for clinical decision support in healthcare settings.
+Final project of the Udacity course **Constructing and Training Neural Networks** (Deep Learning Nanodegree, course 1).
 
-**Read this README to discover:**
+This project builds a multi-layer perceptron (MLP) in PyTorch that pre-screens patients for diabetes risk. It uses the CDC Diabetes Health Indicators data (BRFSS 2015): a balanced subset of 50,000 patients with 21 self-reported features. The scenario is UdaciHealth helping a regional hospital network decide which patients to send for diagnostic testing. **Recall is the key metric**, because a missed diabetic patient costs far more than an extra lab test.
 
-1. [Your Mission](#your-mission)  
-   - [Dataset](#dataset)
-2. [Getting Started](#getting-started)  
-   - [Installation](#installation)  
-   - [Project Structure](#project-structure)
-3. [Project Instructions](#project-instructions)
-4. [Project Workflow](#project-workflow)  
-   0. [Set up the environment](#1-set-up-the-environment-10-min)  
-   1. [Load and explore the dataset](#2-load-and-explore-the-dataset-45-min)  
-   2. [Preprocess data](#3-preprocess-data-50-min)  
-   3. [Design the model architecture](#4-design-the-model-architecture-40-min)  
-   4. [Train the model](#5-train-the-model-60-min)  
-   5. [Evaluate the model](#6-evaluate-the-model-50-min)  
-   6. [Improve and tune the model](#7-improve-and-tune-the-model-60-min)  
-5. [Deliverables](#deliverables)
-6. [Evaluation](#evaluation)
-7. [Built With](#built-with)
-8. [License](#license)
-9. [Appendix: Troubleshooting Guide](#appendix-troubleshooting-guide)
+All work is in [`starter-kit/diabetes_prediction_mlp.ipynb`](starter-kit/diabetes_prediction_mlp.ipynb). Every cell has been executed, and all outputs and plots are saved in the notebook.
 
----
+## Results (held-out test set, 10,000 patients)
 
-## Your Mission
+| Model | Recall | Precision | F1 | F2 | ROC-AUC |
+|---|---|---|---|---|---|
+| Baseline MLP 64-32, Adam lr 1e-3, 100 epochs | 0.765 | 0.706 | 0.734 | 0.753 | 0.794 |
+| Best at threshold 0.5: 128-64 + Dropout 0.5, lr 1e-4 | 0.819 (**+7.0%**) | 0.720 | 0.766 | 0.797 | 0.826 |
+| Final screening model: + weight decay, LR schedule, early stopping, threshold 0.39 (chosen on validation) | **0.891 (+16.4%)** | 0.676 | 0.769 | 0.838 | 0.825 |
 
-**Company:** UdaciHealth  
-**Client:** Regional hospital network  
-**Problem:** Limited resources for comprehensive diabetes testing across thousands of monthly patients  
-**Solution:** Automated pre-screening system to prioritize diagnostic testing  
+- The baseline overfits after about 4 epochs: validation loss climbs from 0.495 to 0.567 while training loss keeps falling.
+- Dropout and a lower learning rate close the train–validation gap (0.128 → 0.010). They lift recall by **7.0%**, above the project's ≥ 5% goal.
+- A decision threshold chosen on the *validation* set (the highest threshold that still gives ≥ 90% recall) cuts missed diabetic patients from **1,174 to 547 (−53%)**. In exchange there are 539 more follow-up tests.
+- Every well-regularized model plateaus at ROC-AUC ≈ 0.825. More gains need richer features (for example lab values), not a bigger network.
 
-**Success criteria:**  
-Build a classifier that catches most diabetic patients (high recall) while minimizing false alarms (acceptable precision), enabling efficient resource allocation for follow-up testing.
+## What the notebook covers
 
-**Key stakeholders:**
-- Clinical team (needs interpretable, actionable results)  
-- Hospital administrators (cost-effectiveness concerns)  
-- IT department (requires deployment-ready model)  
+| Step | Content | Rubric TODOs |
+|---|---|---|
+| 1. Data exploration | Dataset info, missing values, class balance, statistics, correlations with the target, multicollinearity, prevalence by risk group, 9 written observations | 1–6 |
+| 2. Preprocessing | Separate X and y; stratified 60/20/20 split; `StandardScaler` fit on the training set only; float/long tensors; DataLoaders (batch size 64, shuffled training loader with a seeded generator) | 7–11 |
+| 3. Model | `DiabetesClassifier(nn.Module)`: 21 → 64 → 32 → 1, ReLU activations and a sigmoid output; parameter count; forward-pass shape check | 12–14 |
+| 4. Training | `BCELoss` + Adam; full training loop (zero_grad → forward → loss → backward → step) with validation under `torch.no_grad()`, loss and accuracy logged per epoch; optional LR scheduler and early stopping (off by default); loss-curve diagnosis | 15–17 |
+| 5. Evaluation | `evaluate_model()` reports accuracy, precision, recall, specificity, F1, F2 and ROC-AUC; labeled confusion matrix; ROC curve with AUC and the random-guess line; threshold trade-off on the validation set; clinical interpretation | 18–22 |
+| 6. Improvement | Dropout (p = 0.2/0.3/0.5), learning rate (1e-4/3e-4/1e-3/1e-2), architecture (narrow 16-8, deep 128-64-32, tailored 128-64 + dropout), comparison table, relative-improvement table, written reflection and proposals | 23–28 |
+| 6.6–6.7 Student choice | Weight decay, early stopping, a combined run (dropout + weight decay + `ReduceLROnPlateau` + early stopping) and threshold tuning, all added to the comparison table; final recommendation; the final model is saved to `starter-kit/models/diabetes_mlp_final.pt` | "stand out" suggestions |
 
-### Dataset
-**Source:** [CDC Diabetes Health Indicators Dataset](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset)  
-**Size:** ~50,000 survey responses with 50% diabetic and 50% non-diabetic entries (balanced subset from original 253K)  
-**Features:** 21 health and lifestyle indicators including:
-- Demographics (age, sex)  
-- Physical measurements (BMI, blood pressure)  
-- Lifestyle factors (smoking, physical activity)  
-- Medical history (high cholesterol, stroke, heart disease)  
+Every experiment resets the random seeds (weights, dropout masks and batch order), so the whole notebook reproduces exactly.
 
-**About the balanced dataset**: The original CDC data has ~14% diabetes prevalence. We've balanced this to 50-50 by downsampling the majority class—a valid production strategy when you have sufficient minority samples. This lets you focus on neural network fundamentals first, with more detail on this decision in the notebook.
+## Repository structure
 
----
-
-## Getting Started
-
-These instructions will help you set up your development environment and understand the project structure.
-
-### Installation
-
-> For Udacity students: If you are running in Udacity's hosted environment, you can skip installation.
-
-1. Clone this repository.
-
-```sh
-git clone <repo-name>
-cd starter-kit
-```
-
-2. All dependencies for the project are collected in the `requirements.txt` file.  
-
-Install for your environment by running:
-```sh
-pip install -r requirements.txt
-```
-
-Verify your installation by importing the key libraries:
-
-```python
-import torch
-import pandas as pd
-import sklearn
-print(f"PyTorch version: {torch.__version__}")
-```
-
-### Project Structure
 ```
 ├── starter-kit/
-│   │
-│   ├── diabetes_prediction_mlp.ipynb - Main project notebook (all work done here)
-│   │
-│   └── data/
-│      ├── diabetes_data.csv - CDC Diabetes Health Indicators dataset
-│      └── data_dictionary.md - Feature descriptions and clinical context
-│
-├── .gitignore 
-├── README.md 
-└── requirements.txt
+│   ├── diabetes_prediction_mlp.ipynb   # completed and executed project notebook
+│   ├── data/
+│   │   ├── diabetes_data.csv           # CDC Diabetes Health Indicators (balanced 50k subset)
+│   │   └── data_dictionary.md          # feature descriptions
+│   └── models/
+│       └── diabetes_mlp_final.pt       # final model: weights, scaler parameters, decision threshold
+├── requirements.txt                    # Udacity environment (Python 3.10, CUDA 12.1 wheels)
+├── LICENSE.md
+└── README.md
 ```
 
----
+## How to run
 
-## Project Instructions
-Your task is to build and optimize a multi layer perceptron (MLP) classifier for diabetes risk prediction while meeting minimal clinical requirements:
+In the Udacity workspace, open the notebook and choose *Run All*.
 
-- [ ] Define a reasonable better-than-average baseline model on your chosen metrics
-- [ ] Demonstrate systematic improvement (5%+ on top metric) through experimentation  
+Locally (tested with Python 3.12 on CPU; a full run takes about 4 minutes):
 
-Within the `diabetes_prediction_mlp.ipynb` notebook, you will find **TODOs** guiding you through each step.
+```sh
+python -m venv .venv && source .venv/bin/activate
+# requirements.txt pins CUDA wheels (torch==2.5.1+cu121). On a machine without CUDA, install the same versions as CPU builds instead:
+pip install torch==2.5.1 numpy==2.1.2 pandas==2.3.3 scikit-learn==1.7.2 matplotlib==3.10.7 jupyter==1.1.1 ipykernel==6.29.5
+cd starter-kit
+jupyter nbconvert --to notebook --execute --inplace diabetes_prediction_mlp.ipynb
+```
 
-**IMPORTANT:** The notebook provides comprehensive guidance with hints and reference links for each TODO. Read all markdown explanations carefully—they contain critical context for healthcare applications.
+The notebook uses a CUDA GPU when one is available and the CPU otherwise.
 
----
+## Credits and license
 
-## Project Workflow
-Your main workspace is the `diabetes_prediction_mlp.ipynb` notebook.
-
-> For non-Udacity students: If you are not running in Udacity's hosted environment, set up with [JupyterLab](https://jupyter.org/) locally or through another host.
-
-The notebook is organized into 8 sections (~5-6 hours total):
-
-### 1. Set up the environment (10 min)
-- Import libraries and configure environment  
-- Set random seeds for reproducibility  
-- _(If available)_ Set GPU execution
-
-### 2. Load and explore the dataset (45 min)
-- Load CDC diabetes dataset (50,000 patients, 21 features)  
-- Perform exploratory data analysis  
-- Understand the class label distribution
-- Analyze feature correlations with diabetes  
-
-### 3. Preprocess the dataset (50 min)
-- Create stratified train/validation/test splits (60/20/20)  
-- Apply normalization (following "The Golden Rule")  
-- Convert data to PyTorch tensors  
-- Create DataLoaders for efficient batching  
-
-### 4. Design the model architecture (40 min)
-- Design multi-layer perceptron (MLP) with appropriate depth/width  
-- Implement forward pass and verify tensor shapes  
-- Configure loss function and optimizer
-
-### 5. Train the model (60 min)
-- Implement complete training loop with forward/backward passes  
-- Train for multiple epochs with validation monitoring  
-- Plot and interpret training/validation loss curves  
-- Diagnose overfitting or underfitting  
-
-### 6. Evaluate the model (50 min)
-- Generate predictions on test set  
-- Calculate clinical metrics (precision, recall, F1-score, accuracy)  
-- Create confusion matrix with healthcare interpretation  
-- Analyze ROC curve and AUC score  
-- Provide clinical performance recommendations  
-
-### 7. Improve and tune the model (60 min)
-**Required:**  
-- Implement dropout regularization  
-- Experiment with learning rate tuning  
-- Adjust network architecture (depth/width)  
-
-**Student Choice:** Brainstorm 1–2 additional techniques:
-- Weight decay (L2 regularization)  
-- Early stopping  
-- Batch size experimentation  
-- Learning rate scheduling  
-- ...
-
-Reflect on experiments and document findings.
-
----
-
-## Deliverables
-- [ ] Completed notebook with all code cells executed  
-- [ ] Implementation of all required improvement techniques  
-- [ ] At least 1–2 student-choice improvement techniques explored
-- [ ] Final reflection on experimental results 
-
----
-
-## Evaluation
-Your project will be evaluated based on:
-
-- ✔️ **Data Handling** - Proper EDA, stratified splitting, normalization, and DataLoader implementation  
-- ✔️ **Model Design** - Appropriate MLP architecture with correct activations and loss functions  
-- ✔️ **Training Loop** - Complete implementation with proper gradient handling and convergence analysis  
-- ✔️ **Evaluation** - Comprehensive metrics with clinical interpretation and deployment recommendations  
-- ✔️ **Improvement** - Systematic experimentation with 3 required techniques + 1–2 brainstormed ideas
-- ✔️ **Clinical Context** - Thoughtful interpretation of results in healthcare setting  
-
----
-
-## Built With
-- **PyTorch** - Deep learning framework  
-- **scikit-learn** - Machine learning tools for preprocessing and evaluation  
-- **Pandas** - Data manipulation and analysis  
-- **Matplotlib** - Data visualization  
-
----
-
-## License
-[License](../LICENSE.md)
-
----
-
-## Appendix: Troubleshooting Guide
-
-**Issue: Loss is NaN**
-- **Cause**: Learning rate too high or data not normalized
-- **Solution**: Lower learning rate (try 0.0001) or check data preprocessing
-
-**Issue: No learning (flat loss)**
-- **Cause**: Learning rate too low or all zero inputs
-- **Solution**: Increase learning rate or verify data is not all zeros
-
-**Issue: Rapid overfitting**
-- **Cause**: Model too complex for dataset size
-- **Solution**: Add dropout, reduce layer sizes, or use weight decay
-
-**Issue: Slow training**
-- **Cause**: Batch size too small or CPU-bound
-- **Solution**: Increase batch size or enable GPU if available
-
-**Issue: Shape mismatch errors**
-- **Cause**: Incorrect tensor dimensions
-- **Solution**: Print shapes at each step, verify input/output dimensions
+- The starter kit (notebook template, data subset, data dictionary) comes from Udacity's [cd1818-intro-to-deep-learning-public](https://github.com/udacity/cd1818-intro-to-deep-learning-public) repository. The first commit of this repository contains it unchanged. Udacity educational content is licensed under CC BY-NC-ND (see [LICENSE.md](LICENSE.md)).
+- The data comes from the CDC Behavioral Risk Factor Surveillance System (BRFSS) 2015, a U.S. government work in the public domain, via the [Kaggle Diabetes Health Indicators dataset](https://www.kaggle.com/datasets/alexteboul/diabetes-health-indicators-dataset).
