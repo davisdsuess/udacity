@@ -1,5 +1,11 @@
 scikit-learn==1.5.2
 python-fasthtml==0.8.0
+# fasthtml 0.8.0 imports sqlite_minutils, which fastlite dropped in 0.1
+fastlite<0.1
+# fasthtml 0.8.0 passes on_startup to Starlette, which newer Starlette releases removed
+starlette<0.42
+# fasthtml 0.8.0 was released with fastcore 1.7; newer fastcore changes to_xml
+fastcore<1.8
 matplotlib==3.9.2
 scipy==1.14.1
 numpy==2.1.2
@@ -7,4 +13,4 @@ pandas==2.2.3
 pytest
 flake8
 ipython
-#### Add text to install the python-package here
+./python-package/dist/employee_events-0.0.tar.gz
