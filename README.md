@@ -1,5 +1,49 @@
+# Knights Isolation Agent (Udacity AI Nanodegree nd898, Project 3)
 
-# Build an Adversarial Game Playing Agent
+An alpha-beta agent with iterative deepening and a custom **territory heuristic**
+for knights Isolation (Option 1: custom heuristic). The first commit of this
+repo is the unchanged Udacity starter; Udacity's original README follows below.
+
+## Deliverables
+
+| File | Content |
+|---|---|
+| `my_custom_player.py` | `CustomPlayer`: alpha-beta search with iterative deepening, move ordering, deadline check, and the territory heuristic. `BaselinePlayer`: the same agent with the lecture heuristic `#my_moves − #opponent_moves`, used as the experiment baseline |
+| `report.pdf` | Experiment (table and chart) and answers to the two "Advanced Heuristic" questions |
+| `experiments/evaluate.py` | Runs the experiments with `run_match.play_matches` (fair matches) and records the search depth |
+| `experiments/results/` | JSON results and progress logs of every run |
+| `report/` | `analysis.md` (report text), `make_report.py` and `html2pdf.sh` (build `report.pdf`) |
+
+## Results (200 fair-match games each, 150 ms per move)
+
+| Experiment | Win rate |
+|---|---|
+| Baseline (`#my_moves − #opponent_moves`) vs. MINIMAX | 92.5 % |
+| Custom (territory) vs. MINIMAX | 96.5 % |
+| Custom vs. Baseline, same search | **66.0 %** (95 % CI 59–72 %) |
+
+The territory heuristic searches about two plies less deep (median 8 vs. 10) but wins two out of three games against the baseline. In this game, evaluation accuracy matters more than search speed.
+
+## Running
+
+The project runs with Python 3.9 (macOS `/usr/bin/python3`) and needs no extra packages.
+
+```
+python3 -m unittest -v                                   # starter tests (5)
+python3 run_match.py -f -r 50 -o MINIMAX                 # official match runner
+python3 experiments/evaluate.py winrate --rounds 50      # baseline and custom vs. MINIMAX
+python3 experiments/evaluate.py headtohead --rounds 50   # custom vs. baseline
+python3 experiments/evaluate.py depth --games 20         # search depth per move
+```
+
+Note: `test_get_action_terminal` builds a random terminal state. In about 7 % of such states (148 of 2,000 sampled), the active player has no legal action at all, so no agent can pass that test in those runs. The agent puts `None` on the queue in that case instead of timing out.
+
+---
+
+## Original project README (Udacity)
+
+
+### Build an Adversarial Game Playing Agent
 
 ![Example game of isolation on a square board](viz.gif)
 
