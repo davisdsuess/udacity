@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.zip
+.DS_Store
+.ipynb_checkpoints/
+aclImdb_v1.tar.gz
+aclImdb/
