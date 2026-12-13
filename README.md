@@ -1,4 +1,33 @@
-# Solve Sudoku with AI
+# Diagonal Sudoku Solver (Udacity AI Nanodegree nd898, Project 1)
+
+Constraint propagation and depth-first search for *diagonal* Sudoku, plus the
+**naked twins** strategy. All code changes are in `solution.py`; the first
+commit of this repo is the unchanged Udacity starter.
+
+## What was implemented
+
+| Rubric item | Where |
+|---|---|
+| Diagonal Sudoku: both main diagonals are added to `unitlist`, so `units`/`peers` include them | `solution.py`, top of file |
+| Naked twins: every pair is found in the **original** input (the input is not mutated), and both digits are removed from all boxes that are peers of both twins (pseudocode in `pseudocode.md`) | `naked_twins()` |
+| Eliminate, only choice, reduce puzzle (with naked twins and a dead-end check), depth-first search on the box with the fewest candidates | `eliminate()`, `only_choice()`, `reduce_puzzle()`, `search()` |
+
+## Tests
+
+```
+python -m unittest -v
+```
+
+12 tests pass: the 3 starter tests (`tests/test_solution.py`) plus 9 extra tests (`tests/test_extra.py`).
+The extra tests check the diagonal units and peer counts, that naked twins does not mutate its input and processes all pairs of the original input, diagonal twins, the validity of the solved grid (every row, column, square and both diagonals), an empty grid and an unsolvable grid.
+
+`python solution.py` prints the solved demo grid; the pygame visualisation is optional.
+
+---
+
+## Original project README (Udacity)
+
+### Solve Sudoku with AI
 
 ## Synopsis
 

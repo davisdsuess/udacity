@@ -7,8 +7,10 @@ column_units = [cross(rows, c) for c in cols]
 square_units = [cross(rs, cs) for rs in ('ABC','DEF','GHI') for cs in ('123','456','789')]
 unitlist = row_units + column_units + square_units
 
-# TODO: Update the unit list to add the new diagonal units
-unitlist = unitlist
+# The two main diagonals are extra units in a diagonal Sudoku
+diagonal_units = [[r + c for r, c in zip(rows, cols)],
+                  [r + c for r, c in zip(rows, cols[::-1])]]
+unitlist = unitlist + diagonal_units
 
 
 # Must be called after all units (including diagonals) are added to the unitlist
@@ -53,8 +55,21 @@ def naked_twins(values):
     Pseudocode for this algorithm on github:
     https://github.com/udacity/artificial-intelligence/blob/master/Projects/1_Sudoku/pseudocode.md
     """
-    # TODO: Implement this function!
-    raise NotImplementedError
+    out = values.copy()
+    # Find all twins in the original input first, so that eliminating one pair
+    # cannot hide another pair before it is processed.
+    for box_a in boxes:
+        pair = values[box_a]
+        if len(pair) != 2:
+            continue
+        for box_b in peers[box_a]:
+            if values[box_b] != pair:
+                continue
+            for peer in peers[box_a] & peers[box_b]:
+                for digit in pair:
+                    if digit in out[peer]:
+                        assign_value(out, peer, out[peer].replace(digit, ''))
+    return out
 
 
 def eliminate(values):
@@ -73,8 +88,13 @@ def eliminate(values):
     dict
         The values dictionary with the assigned values eliminated from peers
     """
-    # TODO: Copy your code from the classroom to complete this function
-    raise NotImplementedError
+    solved_boxes = [box for box in values if len(values[box]) == 1]
+    for box in solved_boxes:
+        digit = values[box]
+        for peer in peers[box]:
+            if digit in values[peer]:
+                assign_value(values, peer, values[peer].replace(digit, ''))
+    return values
 
 
 def only_choice(values):
@@ -97,8 +117,12 @@ def only_choice(values):
     -----
     You should be able to complete this function by copying your code from the classroom
     """
-    # TODO: Copy your code from the classroom to complete this function
-    raise NotImplementedError
+    for unit in unitlist:
+        for digit in '123456789':
+            places = [box for box in unit if digit in values[box]]
+            if len(places) == 1 and len(values[places[0]]) > 1:
+                assign_value(values, places[0], digit)
+    return values
 
 
 def reduce_puzzle(values):
@@ -115,8 +139,18 @@ def reduce_puzzle(values):
         The values dictionary after continued application of the constraint strategies
         no longer produces any changes, or False if the puzzle is unsolvable 
     """
-    # TODO: Copy your code from the classroom and modify it to complete this function
-    raise NotImplementedError
+    stalled = False
+    while not stalled:
+        solved_before = len([box for box in values if len(values[box]) == 1])
+        values = eliminate(values)
+        values = only_choice(values)
+        values = naked_twins(values)
+        solved_after = len([box for box in values if len(values[box]) == 1])
+        stalled = solved_before == solved_after
+        # A box with no remaining digits means this branch has no solution
+        if any(len(values[box]) == 0 for box in values):
+            return False
+    return values
 
 
 def search(values):
@@ -138,8 +172,20 @@ def search(values):
     You should be able to complete this function by copying your code from the classroom
     and extending it to call the naked twins strategy.
     """
-    # TODO: Copy your code from the classroom to complete this function
-    raise NotImplementedError
+    values = reduce_puzzle(values)
+    if values is False:
+        return False
+    if all(len(values[box]) == 1 for box in boxes):
+        return values
+    # Branch on the unsolved box with the fewest candidates
+    _, box = min((len(values[b]), b) for b in boxes if len(values[b]) > 1)
+    for digit in values[box]:
+        attempt = values.copy()
+        assign_value(attempt, box, digit)
+        result = search(attempt)
+        if result:
+            return result
+    return False
 
 
 def solve(grid):
