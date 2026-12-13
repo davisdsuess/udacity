@@ -31,7 +31,13 @@ class TransformerRetriever:
         self.corpus = corpus_texts
         
         # YOUR CODE HERE: Encode corpus using sentence transformer
-        self.corpus_embeddings = None
+        # -> numpy array of shape (n_documents, embedding_dim)
+        self.corpus_embeddings = self.model.encode(
+            corpus_texts,
+            batch_size=64,
+            convert_to_numpy=True,
+            show_progress_bar=len(corpus_texts) > 1000,
+        )
         
         print(f"✅ Semantic index built for {len(corpus_texts):,} documents")
         if len(corpus_texts) > 0 and self.corpus_embeddings is not None:
@@ -45,10 +51,22 @@ class TransformerRetriever:
         print(f"🔍 Running semantic retrieval for {len(query_texts)} queries...")
         
         # YOUR CODE HERE: Encode query texts using the transformer model
-        query_embeddings = None
+        # (same model as the corpus, so queries and documents share one vector space)
+        query_embeddings = self.model.encode(
+            query_texts,
+            batch_size=64,
+            convert_to_numpy=True,
+            show_progress_bar=len(query_texts) > 1000,
+        )
         
         # YOUR CODE HERE: Calculate similarities and retrieve top-k documents
+        # Cosine similarity matrix of shape (n_queries, n_documents)
+        similarities = cosine_similarity(query_embeddings, self.corpus_embeddings)
         results = {}
+        for q_idx, scores in enumerate(similarities):
+            # Highest similarity first; a stable sort keeps document order for ties
+            top_k_indices = np.argsort(-scores, kind="stable")[:k]
+            results[q_idx] = top_k_indices.tolist()
         
         print(f"✅ Retrieved top-{k} documents using semantic similarity")
         return results

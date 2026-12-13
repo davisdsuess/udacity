@@ -1,0 +1,7 @@
+# Data and environments (not part of the submission)
+dataset/
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/

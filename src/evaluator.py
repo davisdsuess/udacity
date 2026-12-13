@@ -24,6 +24,12 @@ class IRMetrics:
                 continue
             
             # YOUR CODE HERE: Calculate recall for this query
+            relevant = {doc_id for doc_id, rel in qrels[q_id].items() if rel > 0}
+            if not relevant:
+                continue
+            retrieved_top_k = results[q_id][:k]
+            hits = len(relevant.intersection(retrieved_top_k))
+            recall_scores.append(hits / len(relevant))
             
         return np.mean(recall_scores) if recall_scores else 0.0
 
@@ -38,7 +44,13 @@ class IRMetrics:
                 continue
             
             # YOUR CODE HERE: Calculate precision for this query
-
+            relevant = {doc_id for doc_id, rel in qrels[q_id].items() if rel > 0}
+            if not relevant:
+                continue
+            retrieved_top_k = results[q_id][:k]
+            hits = len(relevant.intersection(retrieved_top_k))
+            # Divide by k (not by the number of returned docs), the standard definition of Precision@k
+            precision_scores.append(hits / k)
             
         return np.mean(precision_scores) if precision_scores else 0.0
 
@@ -53,7 +65,15 @@ class IRMetrics:
                 continue
             
             # YOUR CODE HERE: Calculate MRR for this query
-
+            relevant = {doc_id for doc_id, rel in qrels[q_id].items() if rel > 0}
+            if not relevant:
+                continue
+            reciprocal_rank = 0.0  # no relevant document retrieved -> RR = 0
+            for rank, doc_id in enumerate(results[q_id], start=1):
+                if doc_id in relevant:
+                    reciprocal_rank = 1.0 / rank
+                    break
+            reciprocal_ranks.append(reciprocal_rank)
             
         return np.mean(reciprocal_ranks) if reciprocal_ranks else 0.0
 

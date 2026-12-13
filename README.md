@@ -1,247 +1,88 @@
-# Transformer-Based Semantic Retrieval System - Starter
+# Transformer-Based Semantic Retrieval: From BM25 to Transformers
 
-## Welcome to Your Retrieval System Project! 🎯
+Final project of the Udacity course **Creating Sequence Models and Transformers** (Deep Learning Nanodegree, course 3): *Build a Transformer-Based Q&A System*.
 
-This project will guide you through building and comparing different retrieval systems, from traditional keyword-based search to modern semantic search using transformers. You'll experience the evolution of information retrieval and understand the foundations of RAG (Retrieval-Augmented Generation) systems.
+An internal company assistant has to answer employee questions from company documents. Before an LLM can answer, the assistant needs a retriever that finds the right documents. This project builds that **semantic retriever**, the retrieval stage of a RAG system, and compares it with two earlier generations of search:
 
-## Project Structure
+| Generation | Retriever | Module |
+|---|---|---|
+| Keyword search | BM25 (`rank-bm25`) | [`src/bm25_retriever.py`](src/bm25_retriever.py) |
+| Static embeddings | Word2Vec (`gensim`) trained on the corpus, document vector = mean of its word vectors, hyperparameter search | [`src/word2vec_retriever.py`](src/word2vec_retriever.py) |
+| Contextual embeddings | Sentence transformers (`all-MiniLM-L6-v2`, `all-mpnet-base-v2`, `bge-small-en-v1.5`) + cosine similarity | [`src/transformer_retriever.py`](src/transformer_retriever.py) |
+
+The metrics **Recall@k, Precision@k and MRR** are implemented from scratch in [`src/evaluator.py`](src/evaluator.py).
+
+## Results
+
+The benchmark is the BEIR Natural Questions test set: 2,000 randomly sampled Google questions (seed 42) and the 2,440 Wikipedia passages relevant to them. Each retriever returns its top 20 passages per question.
+
+| Retriever | Recall@1 | Recall@5 | Recall@10 | Precision@5 | MRR | MRR vs. BM25 |
+|---|---|---|---|---|---|---|
+| BM25 (keywords) | 0.5328 | 0.7266 | 0.7740 | 0.1751 | 0.6738 | — |
+| Word2Vec (static, tuned) | 0.5443 | 0.7713 | 0.8131 | 0.1892 | 0.6936 | +2.9% |
+| Transformer: MiniLM-L6-v2 | 0.7760 | 0.9298 | 0.9497 | 0.2263 | 0.9044 | +34.2% |
+| Transformer: MPNet-base | **0.8039** | **0.9587** | **0.9705** | **0.2333** | **0.9297** | **+38.0%** |
+| Transformer: BGE-small | 0.7739 | 0.9320 | 0.9501 | 0.2264 | 0.8996 | +33.5% |
+
+- **The transformer wins where the words differ.** For questions that share less than 30% of their words with the answer passage, BM25 ranks a relevant passage first for 9.0% of the questions and MiniLM for 68.6%. In 238 cases, BM25 has no relevant passage in its top 10 while the transformer ranks one first. The reverse happens only 3 times.
+- **Word2Vec needs tuning.** With the starter parameters (CBOW, 10 epochs), it reaches MRR 0.024. A random grid search over 10 configurations found skip-gram, window 20, min_count 2 and 100 epochs (MRR 0.694). Even then, it is only 2.9% better than BM25.
+- **Embedding space:** in a t-SNE map of 300 questions and their answer passages, each question sits right next to its passage in the transformer space. In the Word2Vec space, many pairs are far apart.
+- Most questions have a single relevant passage, so the highest Precision@5 possible on this data is 0.244.
+
+The notebook [`notebooks/unified_retrieval_comparison.ipynb`](notebooks/unified_retrieval_comparison.ipynb) contains all of this: metrics, comparison charts, example queries, the embedding visualisation, the full analysis and the written explanation of the retriever's role in RAG. An [HTML export](notebooks/unified_retrieval_comparison.html) is included.
+
+## The retriever in a RAG system (short version)
+
+RAG = **retrieval, then generation**. The documents are embedded once and stored in an index. For each question, the retriever selects the top-k passages, and these passages are inserted into the prompt of a generator (an LLM). The LLM then writes an answer grounded in them. If the retriever misses the right passage, the LLM cannot answer correctly, or it hallucinates. This is why Recall@k and MRR matter so much. The same architecture powers **Perplexity** (web search + cited answers), **ChatGPT** (web and file search) and **GitHub Copilot** (retrieved code context). The comparison shows how search has evolved: from exact keyword matching (BM25), through learned but context-free word vectors (Word2Vec), to contextual sentence embeddings that match meaning and paraphrases (transformers). The full explanation is at the end of the notebook.
+
+## Streamlit demo
+
+[`streamlit/app.py`](streamlit/app.py) runs BM25, Word2Vec and a transformer (MPNet) side by side on a small fictional company corpus (TechFlow AI). It shows the top documents for each method together with precision and recall. I ran the app locally, and all three retrievers work together:
+
+![Streamlit demo: the three retrievers answer the same query side by side](docs/streamlit_demo.jpg)
+
+The optional RAG answers need an OpenAI API key in `streamlit/.env` (see `.env.example`). Without a key, the app shows the retrieval comparison only, as in the screenshot.
+
+## Repository structure
 
 ```
-project/starter/
-├── src/                                       # Core retrieval modules
-│   ├── data_loader.py                        # BeIR/Natural Questions dataset handler
-│   ├── bm25_retriever.py                     # Traditional keyword-based retrieval
-│   ├── word2vec_retriever.py                 # Static embedding retrieval
-│   ├── transformer_retriever.py              # Semantic transformer retrieval
-│   ├── evaluator.py                          # IR metrics calculation
-│   └── utils.py                              # Utility functions
-├── tests/                                     # Unit test suite for validation
-│   ├── test_bm25_retriever.py                # BM25 retriever tests
-│   ├── test_transformer_retriever.py         # Transformer retriever tests  
-│   ├── test_word2vec_retriever.py            # Word2Vec retriever tests
-│   └── test_evaluator.py                     # IR metrics evaluator tests
-├── streamlit/                                 # Interactive RAG demo application
-│   ├── app.py                                # Streamlit comparison interface
-│   ├── rag_system.py                         # RAG implementation with OpenAI
-│   ├── demo_data.py                          # TechFlow AI demo corpus
-│   └── .env.example                          # Environment variables template
+├── src/
+│   ├── bm25_retriever.py          # implemented: tokenization, BM25Okapi index, top-k retrieval
+│   ├── word2vec_retriever.py      # implemented: training, averaged doc vectors, cosine retrieval, grid search
+│   ├── transformer_retriever.py   # implemented: sentence-transformer encoding, cosine top-k retrieval
+│   ├── evaluator.py               # implemented: Recall@k, Precision@k, MRR from scratch
+│   ├── data_loader.py             # provided: BEIR NQ download and sampling
+│   └── utils.py                   # provided: comparison tables and charts
 ├── notebooks/
-│   └── unified_retrieval_comparison.ipynb    # Main analysis notebook
-├── dataset/                                   # Natural Questions test dataset
-├── .venv/                                     # Python virtual environment
-└── requirements.txt                           # All dependencies
+│   ├── unified_retrieval_comparison.ipynb   # executed analysis notebook
+│   └── unified_retrieval_comparison.html    # HTML export
+├── streamlit/                     # provided demo app (app.py, rag_system.py, demo_data.py)
+├── tests/                         # provided unit tests (20) + test_results/ from the final run (20/20 passed)
+├── docs/streamlit_demo.jpg
+└── requirements.txt
 ```
 
-## Quick Start Guide
+## How to run
 
-### **🔧 Environment Setup (Already Done!)**
-Your environment is ready with all dependencies installed. To verify:
+```sh
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt pytest
 
-```bash
-# Navigate to starter directory
-cd project/starter
-
-# Check that virtual environment is working
-source .venv/bin/activate  # Linux/Mac
-# .venv\Scripts\activate    # Windows
-
-# Verify installation
-python -c "import sentence_transformers; print('✅ All dependencies ready!')"
-```
-
-### **🧪 Validate Your Implementation**
-As you complete each component, run the corresponding tests to validate your work:
-
-```bash
-# Run all tests (initially many will fail - this is expected!)
+# Unit tests (20 tests, all passing)
 python -m pytest tests/ -v
 
-# Test individual components as you implement them
-python tests/test_bm25_retriever.py        # BM25 keyword search implementation
-python tests/test_evaluator.py             # IR metrics calculation
-python tests/test_word2vec_retriever.py     # Word2Vec embedding implementation  
-python tests/test_transformer_retriever.py  # Transformer semantic search
+# Notebook: downloads BEIR NQ (~500 MB) into dataset/ on the first run
+cd notebooks
+PYTHONHASHSEED=0 jupyter nbconvert --to notebook --execute --inplace unified_retrieval_comparison.ipynb
 
-# Final validation - all tests should pass when complete
-python -m pytest tests/ -v
+# Demo app
+cd ../streamlit && streamlit run app.py
 ```
 
-**Expected progression:**
-- **Initially**: Many tests fail with helpful error messages
-- **During implementation**: Tests pass as you complete each section
-- **Final result**: All tests pass, confirming your implementation
+The notebook was run on Python 3.12 with torch 2.15, sentence-transformers 6.3, gensim 4.4 and rank-bm25 on a Mac. Sentence-transformers automatically used the Apple-silicon GPU (MPS). A full run takes about 5 minutes. `PYTHONHASHSEED=0` makes the Word2Vec results reproducible; without it, they vary slightly from run to run. Transformer and BM25 results do not depend on it. The dataset is not part of the repository.
 
-### **🎮 Try the Interactive Demo**
-```bash
-# Navigate to streamlit directory
-cd streamlit
+## Credits and license
 
-# Configure OpenAI API (optional)
-cp .env.example .env
-# Edit .env: OPENAI_API_KEY=your_openai_api_key_here
-
-# Launch demo
-streamlit run app.py
-```
-
-### **🔬 Run the Analysis**
-```bash
-# Start Jupyter for the main analysis
-jupyter lab notebooks/unified_retrieval_comparison.ipynb
-```
-
-## Implementation Guide
-
-### **📚 Source Files You'll Need to Implement**
-
-Your task is to complete the missing implementations in the core retrieval modules. Each file contains detailed "YOUR CODE HERE" sections with guidance:
-
-#### **🔧 `src/bm25_retriever.py` - Traditional Keyword Search**
-**What you'll implement:**
-- **Text tokenization** and preprocessing for BM25 scoring
-- **BM25 index creation** using the rank-bm25 library
-- **Retrieval logic** to find and rank top-k documents
-- **Understanding**: Learn tf-idf concepts and traditional IR methods
-
-**Key concepts:** Tokenization, BM25 scoring, keyword matching, document frequency
-
-#### **🔤 `src/word2vec_retriever.py` - Static Word Embeddings**
-**What you'll implement:**
-- **Text preprocessing** for Word2Vec training (stopwords, tokenization)
-- **Word2Vec model training** with gensim library
-- **Document vectorization** by averaging word embeddings
-- **Similarity search** using cosine similarity
-- **Parameter optimization** through grid search experiments
-
-**Key concepts:** Word embeddings, vector averaging, cosine similarity, hyperparameter tuning
-
-#### **🤖 `src/transformer_retriever.py` - Modern Semantic Search**
-**What you'll implement:**
-- **Corpus encoding** using sentence transformers
-- **Query encoding** with the same transformer model
-- **Semantic similarity computation** and top-k retrieval
-- **Understanding**: Experience state-of-the-art semantic search
-
-**Key concepts:** Sentence embeddings, contextual understanding, transformer models, semantic similarity
-
-#### **📊 `src/evaluator.py` - Information Retrieval Metrics**
-**What you'll implement:**
-- **Recall@k calculation**: Fraction of relevant documents found
-- **Precision@k calculation**: Fraction of retrieved documents that are relevant  
-- **Mean Reciprocal Rank (MRR)**: Quality of first relevant result
-- **Understanding**: Learn how to measure retrieval system performance
-
-**Key concepts:** Evaluation metrics, relevance judgments, performance measurement
-
-#### **📁 `src/data_loader.py` - Already Complete!**
-This file handles the complex BeIR dataset loading and preprocessing. **No implementation needed** - focus on the retrieval algorithms!
-
-#### **🛠️ `src/utils.py` - Already Complete!**
-Contains utility functions for text processing and system operations. **No implementation needed**.
-
-### **🎯 Learning Progression**
-
-**Start with:** `bm25_retriever.py` (traditional approach, simpler concepts)
-**Continue with:** `evaluator.py` (understand how to measure success) 
-**Progress to:** `word2vec_retriever.py` (static embeddings, more complex)
-**Finish with:** `transformer_retriever.py` (modern semantic search)
-
-### **🧪 Testing Your Implementation**
-
-Each component has focused tests that will **fail until you implement the core functionality**:
-
-```bash
-# Test individual components as you implement them
-python tests/test_bm25_retriever.py        # Should show 4/5 tests failing initially
-python tests/test_evaluator.py             # Should show 4/5 tests failing initially  
-python tests/test_word2vec_retriever.py     # Should show 4/5 tests failing initially
-python tests/test_transformer_retriever.py  # Should show 4/5 tests failing initially
-```
-
-**Success indicators:**
-- Tests pass once you complete the implementation
-- Error messages guide you to missing functionality
-- Each test validates core concepts you need to understand
-
-## Learning Path
-
-### **Phase 1: Understanding the Components** 🧭
-
-**Explore the retrievers in `src/`:**
-1. **`bm25_retriever.py`** - Traditional keyword matching
-2. **`word2vec_retriever.py`** - Static word embeddings
-3. **`transformer_retriever.py`** - Modern semantic search
-
-**Key questions to explore:**
-- How does each method represent documents and queries?
-- What are the trade-offs between speed and semantic understanding?
-- When would you use each approach in practice?
-
-### **Phase 2: Interactive Exploration** 🎯
-
-**Use the Streamlit demo to:**
-- Compare how different methods retrieve documents
-- See how retrieval quality affects RAG answers
-- Test with your own queries about TechFlow AI
-
-
-### **Phase 3: Quantitative Analysis** 📊
-
-**In the Jupyter notebook:**
-- Understand IR evaluation metrics (Recall@k, Precision@k, MRR)
-- Compare performance on the Natural Questions dataset
-- Analyze when each method succeeds or fails
-
-## Test Suite Overview
-
-### **Quality Assurance: Unit Tests** ✅
-
-Your implementation is validated by a comprehensive test suite:
-
-- **Core Functionality**: Indexing, retrieval, ranking for all methods
-- **Semantic Understanding**: Synonym handling, context awareness
-- **Edge Cases**: Empty queries, out-of-vocabulary words
-- **Consistency**: Deterministic behavior, proper parameter handling
-- **Integration**: Component interaction and data flow
-
-### **Expected Test Results**
-```bash
-🎯 INITIAL STATE (before implementation):
-❌ ~16-20 tests FAILING (expected - implementations incomplete)
-✅ ~5 tests PASSING (initialization and setup tests)
-
-🚀 FINAL STATE (after complete implementation):
-✅ 20 tests PASSING across all components
-❌ 0 tests FAILED
-
-Components to implement:
-- BM25Retriever: 4 implementation sections → 5 tests ✅
-- TransformerRetriever: 2 implementation sections → 5 tests ✅
-- Word2VecRetriever: 8 implementation sections → 5 tests ✅
-- IRMetrics: 3 implementation sections → 5 tests ✅
-```
-
-## Key Concepts You'll Learn
-
-### **🔍 Information Retrieval Evolution**
-1. **Keyword-based (BM25)**: Fast, exact matching, good for technical terms
-2. **Static Embeddings (Word2Vec)**: Basic semantic understanding, resource-efficient
-3. **Contextual Embeddings (Transformers)**: Deep semantic understanding, best quality
-
-### **📈 Evaluation Metrics**
-- **Recall@k**: What fraction of relevant documents are retrieved?
-- **Precision@k**: What fraction of retrieved documents are relevant?
-- **MRR (Mean Reciprocal Rank)**: How quickly do we find the first relevant document?
-
-### **🏗️ RAG Pipeline**
-- **Retrieval**: Find relevant context documents
-- **Augmentation**: Combine query + retrieved context  
-- **Generation**: Use LLM to generate informed answers
-
-
-### **Real-World Applications:**
-- **Enterprise Search**: Internal knowledge bases
-- **Customer Support**: AI chatbots with document retrieval
-- **Research Tools**: Academic paper search
-- **E-commerce**: Product search and recommendations
-- **Developer Tools**: Code search and completion
+- The starter code (data loader, utils, tests, Streamlit app and notebook template) comes from Udacity's [cd1822-seq-models-transformers-public](https://github.com/udacity/cd1822-seq-models-transformers-public) repository (`project/starter`). The first commit of this repository contains it unchanged. Udacity educational content is licensed under CC BY-NC-ND (see [LICENSE.md](LICENSE.md)).
+- Data: [BEIR](https://github.com/beir-cellar/beir) Natural Questions (Kwiatkowski et al., 2019; Thakur et al., 2021).
+- Models: [sentence-transformers](https://www.sbert.net/) `all-MiniLM-L6-v2` and `all-mpnet-base-v2`, and [BAAI](https://huggingface.co/BAAI/bge-small-en-v1.5) `bge-small-en-v1.5`.
