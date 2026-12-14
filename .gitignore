@@ -1,0 +1,13 @@
+# secrets / local config
+.env
+# environments and caches
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+# rebuilt by Udaplay_01_starter_project.ipynb (and the memory demo in notebook 02)
+chromadb/
+starter/chromadb/
+# proxy call log
+logs/
+starter/logs/

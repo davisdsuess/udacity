@@ -8,3 +8,9 @@ tavily-python>=0.5.4
 pdfplumber>=0.11.6
 # To run the notebooks locally you also need Jupyter, e.g.  pip install notebook
 # Udacity workspace only (Linux; no macOS wheels): pysqlite3-binary
+# Added for this solution:
+# key-free web search fallback when no TAVILY_API_KEY is set (game_web_search in Part 2)
+ddgs>=9.0
+# only for the local OpenAI-compatible proxy (tools/codex_proxy.py): local embeddings, and running the notebooks
+# sentence-transformers>=3.0
+# notebook nbconvert ipykernel
