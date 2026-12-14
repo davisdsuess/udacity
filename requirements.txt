@@ -1,5 +1,8 @@
 pandas==2.2.3
-typing==3.7.4.3
-openai==1.76.0
+numpy
 SQLAlchemy==2.0.40
 python-dotenv==1.1.0
+# Agent framework (pulls in a recent openai client; the starter pinned openai==1.76.0,
+# which is too old for pydantic-ai 2.x). The 'typing' backport pin was dropped: it is
+# part of the standard library on Python 3 and breaks installs on Python 3.12.
+pydantic-ai-slim[openai]==2.81.0
