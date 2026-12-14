@@ -1,0 +1,11 @@
+# MNIST is downloaded automatically by torchvision
+data/
+
+# Checkpoints: keep only the two final generator models that 03_evaluation.ipynb loads
+checkpoints/*
+!checkpoints/cgan_generator_epochfinal.pt
+!checkpoints/diffusion_unet_epochfinal.pt
+
+.venv/
+__pycache__/
+.ipynb_checkpoints/

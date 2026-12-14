@@ -5,6 +5,7 @@ Reusable training function for cGAN experiments.
 """
 
 import torch
+from utils.checkpoint import save_checkpoint
 
 
 def train_cgan(
@@ -21,8 +22,11 @@ def train_cgan(
 ):
     generator.train()
     discriminator.train()
+    history = {"d_loss": [], "g_loss": [], "d_real": [], "d_fake": []}
 
     for epoch in range(epochs):
+        sums = {"d_loss": 0.0, "g_loss": 0.0, "d_real": 0.0, "d_fake": 0.0}
+        n_batches = 0
         for imgs, labels in dataloader:
             imgs, labels = imgs.to(device), labels.to(device)
             batch_size = imgs.size(0)
@@ -47,17 +51,26 @@ def train_cgan(
             d_loss.backward()
             optimizer_D.step()
 
+            # Track epoch averages (losses and D's mean output on real / fake images)
+            with torch.no_grad():
+                sums["d_loss"] += d_loss.item()
+                sums["g_loss"] += g_loss.item()
+                sums["d_real"] += discriminator(imgs, labels).mean().item()
+                sums["d_fake"] += discriminator(gen_imgs.detach(), gen_labels).mean().item()
+            n_batches += 1
+
+        for key in history:
+            history[key].append(sums[key] / n_batches)
         print(
-            f"[Epoch {epoch+1}/{epochs}] D loss: {d_loss.item():.4f} | G loss: {g_loss.item():.4f}"
+            f"[Epoch {epoch+1}/{epochs}] D loss: {history['d_loss'][-1]:.4f} | "
+            f"G loss: {history['g_loss'][-1]:.4f} | "
+            f"D(real): {history['d_real'][-1]:.3f} | D(fake): {history['d_fake'][-1]:.3f}"
         )
 
-        # Save checkpoint every 10 epochs
+        # Save checkpoint every 10 epochs (generator and discriminator in separate files)
         if (epoch + 1) % 10 == 0:
-            torch.save(
-                generator.state_dict(), f"../pytorch-docker-env/checkpoints{epoch+1}.pt"
-            )
-            torch.save(
-                discriminator.state_dict(),
-                f"../pytorch-docker-env/checkpoints{epoch+1}.pt",
-            )
+            save_checkpoint(generator, optimizer_G, epoch + 1, history["g_loss"][-1], name="cgan_generator")
+            save_checkpoint(discriminator, optimizer_D, epoch + 1, history["d_loss"][-1], name="cgan_discriminator")
             print(f"Saved checkpoints at epoch {epoch+1}")
+
+    return history

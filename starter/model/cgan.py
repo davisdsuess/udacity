@@ -39,11 +39,15 @@ class Discriminator(nn.Module):
         super().__init__()
         self.label_emb = nn.Embedding(num_classes, num_classes)
         
+        # Dropout(0.3) after each hidden layer keeps D from overpowering G. Without it the starter
+        # MLP cGAN collapsed on single digits (e.g. most "7"s looked like "3"s) and produced speckle noise.
         self.model = nn.Sequential(
             nn.Linear(num_classes + int(np.prod(img_shape)), 512),
             nn.LeakyReLU(0.2, inplace=True),
+            nn.Dropout(0.3),
             nn.Linear(512, 256),
             nn.LeakyReLU(0.2, inplace=True),
+            nn.Dropout(0.3),
             nn.Linear(256, 1),
             nn.Sigmoid()
         )
