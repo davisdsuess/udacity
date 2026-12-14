@@ -1,94 +1,129 @@
-# Munder Difflin Multi-Agent System Project
+# The Beaver's Choice Paper Company: multi-agent sales system
 
-Welcome to the starter code repository for the **Munder Difflin Paper Company Multi-Agent System Project**! This repository contains the starter code and tools you will need to design, build, and test a multi-agent system that supports core business operations at a fictional paper manufacturing company.
+> **Work in progress:** implementation and diagram are done; the full evaluation run is pending (see Results).
 
-## Project Context
+Udacity Agentic AI Nanodegree (nd900), course 4 project. The fictional Beaver's Choice Paper
+Company (called "Munder Difflin" in the starter code) gets text requests from customers for
+paper supplies. A team of five [pydantic-ai](https://ai.pydantic.dev/) agents reads each
+request, checks stock and supplier lead times, prices the order with bulk discounts, books
+the supplier purchases and sales in the SQLite database, and writes a reply to the customer.
 
-You’ve been hired as an AI consultant by Munder Difflin Paper Company, a fictional enterprise looking to modernize their workflows. They need a smart, modular **multi-agent system** to automate:
+| File | What it is |
+|---|---|
+| `project_starter.py` | Starter helpers (unchanged) plus the complete multi-agent system and the evaluation runner |
+| `diagrams/agent_workflow.png` / `.mmd` | Workflow diagram of agents, tools, helper functions and data flow (Mermaid source + rendered PNG) |
+| `test_results.csv` | Results of the full run over `quote_requests_sample.csv` (20 requests) |
+| `run_log.txt` | Console log of that run, including the live trace of every agent step and tool call |
+| `business_advisor_report.md` | Report of the Business Advisor agent written at the end of the run |
+| `reflection_report.md` | Reflection: architecture, evaluation results, strengths, weaknesses, improvements |
+| `tools/codex_proxy.py` | Local OpenAI-compatible endpoint used as the LLM backend (see below) |
 
-- **Inventory checks** and restocking decisions
-- **Quote generation** for incoming sales inquiries
-- **Order fulfillment** including supplier logistics and transactions
+The original starter is the first commit of this repository, unchanged.
 
-Your solution must use a maximum of **5 agents** and process inputs and outputs entirely via **text-based communication**.
+## Architecture
 
-This project challenges your ability to orchestrate agents using modern Python frameworks like `smolagents`, `pydantic-ai`, or `npcsh`, and combine that with real data tools like `sqlite3`, `pandas`, and LLM prompt engineering.
+![Agent workflow](diagrams/agent_workflow.png)
 
----
+| # | Agent | Responsibility | Tools → starter helpers |
+|---|---|---|---|
+| 1 | **Orchestrator** | Customer contact. Delegates to the workers in order and writes the customer reply. | `delegate_inventory_check`, `delegate_quote`, `delegate_order_finalization` (each runs a worker agent) |
+| 2 | **Inventory Agent** | Maps the free-text request to exact catalog items, checks stock, works out reorder needs and the earliest delivery date against the customer's deadline. Read-only. | `get_inventory_snapshot` → `get_all_inventory`; `check_item_availability` → `get_stock_level`, `get_supplier_delivery_date`, `get_cash_balance` |
+| 3 | **Quoting Agent** | Prices the fulfillable lines, applies the bulk discount and explains the price using similar past quotes. | `find_similar_past_quotes` → `search_quote_history`; `calculate_quote` (catalog prices) |
+| 4 | **Sales Agent** | Books the accepted order: supplier purchases for shortfalls and safety stock, then the sales. | `check_cash_balance` → `get_cash_balance`; `order_stock_from_supplier` → `create_transaction('stock_orders')`, `get_supplier_delivery_date`; `record_sale` → `get_stock_level`, `create_transaction('sales')`; `get_financial_snapshot` → `generate_financial_report` |
+| 5 | **Business Advisor** (stand-out) | Runs once after all requests, reviews transactions and finances, recommends operational changes. | `get_financial_report` → `generate_financial_report`; `get_transaction_summary` |
 
-## What’s Included
+Design decisions:
 
-From the `project.zip` starter archive, you will find:
+- **Numbers never pass through the LLM.** Tools compute stock, delivery dates, prices and
+  transactions and store them in a per-request `RequestState` (a small blackboard passed as
+  pydantic-ai `deps`). Agents decide which tools to call and write the explanations, but
+  `record_sale` books the price stored by `calculate_quote`, not a price the model typed.
+- **Output validators enforce the workflow.** The Inventory Agent cannot finish before
+  every matched line was checked with the same quantity; the Sales Agent cannot finish
+  while a quoted line has no sale; the Orchestrator cannot reply before the order is booked,
+  and a reply containing internal terms (supplier cost, margin, cash balance, agent names,
+  errors) is sent back for a rewrite.
+- **Tools are idempotent per item,** so a retried request never books a sale twice.
+- **Live terminal trace** (stand-out, light version of the suggested animation): every
+  delegation and tool call prints a line such as
+  `[Sales Agent] record_sale(Cardstock) -> 100 units, $15.00`, see `run_log.txt`.
 
-- `project_starter.py`: The main Python script you will modify to implement your agent system
-- `quotes.csv`: Historical quote data used for reference by quoting agents
-- `quote_requests.csv`: Incoming customer requests used to build quoting logic
-- `quote_requests_sample.csv`: A set of simulated test cases to evaluate your system
+### Business rules (internal, documented assumptions)
 
----
+| Rule | Value |
+|---|---|
+| Catalog | the 46 items in `paper_supplies`; anything else (balloons, tickets, A3/A5 formats, ...) is "not carried" |
+| Customer price | catalog `unit_price` (matches the historical quotes) |
+| Bulk discount on total units of the order | 5 % from 1,000, 10 % from 5,000, 15 % from 10,000 units |
+| Supplier cost | 60 % of the catalog price (the starter has no cost price; without one every discounted sale would lose money) |
+| Reorder rule | if stock after the order would fall below `min_stock_level`, buy up to 2 × `min_stock_level` (items we do not stock: buy exactly the shortfall) |
+| Delivery date | from stock: request date + 1 day; with a shortfall: `get_supplier_delivery_date(qty)` + 1 day |
+| Fulfilment | a line is booked only if the delivery date is on or before the customer's deadline and the purchase keeps at least $5,000 cash |
+| Orders | every request is treated as a purchase order: feasible lines are quoted and booked immediately, infeasible lines are declined with a reason (partial fulfilment) |
+| Timing | supplier purchases and sales are booked on the request date (the starter's stock functions count transactions up to a date) |
 
-## Workspace Instructions
+## Rubric mapping
 
-All the files have been provided in the VS Code workspace on the Udacity platform. Please install the agent orchestration framework of your choice.
+| Rubric point | Where |
+|---|---|
+| Diagram: all agents (max 5), distinct responsibilities, orchestration and data flow | `diagrams/agent_workflow.png` (+ `.mmd` source); explained in `reflection_report.md` |
+| Diagram: tools per agent, purpose and starter helper functions, agent ↔ tool interactions | same diagram: every tool box names its purpose and the helper(s) it calls |
+| Orchestrator + distinct workers (inventory, quoting, sales) matching the diagram, recommended framework | `project_starter.py`, section "Agents"; pydantic-ai |
+| Tools defined with framework conventions; all seven helpers used | `@agent.tool` functions in `project_starter.py`; `create_transaction`, `get_all_inventory`, `get_stock_level`, `get_supplier_delivery_date`, `get_cash_balance`, `generate_financial_report`, `search_quote_history` are all called from tools |
+| Evaluation on the full `quote_requests_sample.csv`, results in `test_results.csv` | `test_results.csv`, `run_log.txt`; see Results |
+| ≥ 3 cash changes, ≥ 3 fulfilled, not all fulfilled with reasons | see Results |
+| Reflection report with diagram explanation, evaluation discussion, ≥ 2 improvements | `reflection_report.md` |
+| Transparent customer outputs, rationale, no sensitive internals | `response` column of `test_results.csv`; Orchestrator instructions + `validate_customer_reply` |
+| Readable, commented, modular code | `project_starter.py` (sections, docstrings, snake_case, PascalCase models) |
+| Stand-out | Business Advisor agent (`business_advisor_report.md`) and live terminal trace |
 
-## Local setup instructions
+## Results
 
-1. Install dependencies
+> **Status: work in progress. The evaluation is not complete yet.** The first full run was
+> interrupted at request 16 of 20 because the LLM backend ran out of credits. Partial results
+> are kept locally (git-ignored) and are not published as final. `test_results.csv`,
+> `run_log.txt`, `business_advisor_report.md` and `reflection_report.md` will be added after
+> one complete run of the final code.
 
-Make sure you have Python 3.8+ installed.
+## How to run
 
-You can install all required packages using the provided requirements.txt file:
+```bash
+uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python -r requirements.txt
+cp .env.example .env        # then set the key / base URL
+.venv/bin/python project_starter.py   # ~35 min through the proxy; writes test_results.csv
+```
 
-`pip install -r requirements.txt`
+`.env` needs `OPENAI_API_KEY` and `OPENAI_BASE_URL`. With a real OpenAI key use
+`https://api.openai.com/v1`; with the Udacity key `https://openai.vocareum.com/v1`
+(`UDACITY_OPENAI_API_KEY` is also accepted). `OPENAI_MODEL` (default `gpt-4o-mini`) selects
+the model. The script must be started from the repository root (it reads the CSV files and
+creates `munder_difflin.db` there).
 
-If you're using smolagents, install it separately:
+To use the local proxy instead of a key:
 
-`pip install smolagents`
+```bash
+CODEX_MAX_PARALLEL=2 .venv/bin/python tools/codex_proxy.py --port 8794 &
+# .env: OPENAI_API_KEY=codex-local-placeholder, OPENAI_BASE_URL=http://127.0.0.1:8794/v1
+```
 
-For other options like pydantic-ai or npcsh[lite], refer to their documentation.
+## LLM backend note
 
-2. Create .env File
+This project was run with a local OpenAI-compatible proxy (`tools/codex_proxy.py`) that
+answers every chat completion through the Codex CLI on a ChatGPT subscription, not with the
+Vocareum key. What that changes:
 
-Add your OpenAI-compatible API key:
+- The model is the Codex default GPT model, not `gpt-4o-mini`; the requested model name is
+  only passed through. Temperature and other sampling settings are ignored.
+- Tool calling is emulated: the proxy asks Codex for a JSON object with `content` and
+  `tool_calls` (structured output) and converts it to the OpenAI format. pydantic-ai's tool
+  calls, parallel tool calls and structured output tools worked without changes to the proxy.
+- Each call takes about 4–8 s, so one customer request (about 12–14 LLM calls) takes about
+  1.5–2 minutes.
+- No embeddings are used in this project.
 
-`UDACITY_OPENAI_API_KEY=your_openai_key_here`
+The code itself is backend-agnostic: with a real key and base URL in `.env` it runs unchanged.
 
-This project uses a custom OpenAI-compatible proxy hosted at https://openai.vocareum.com/v1.
+## License
 
-## How to Run the Project
-
-Start by defining your agents in the `"YOUR MULTI AGENT STARTS HERE"` section inside `template.py`. Once your agent team is ready:
-
-1. Run the `run_test_scenarios()` function at the bottom of the script.
-2. This will simulate a series of customer requests.
-3. Your system should respond by coordinating inventory checks, generating quotes, and processing orders.
-
-Output will include:
-
-- Agent responses
-- Cash and inventory updates
-- Final financial report
-- A `test_results.csv` file with all interaction logs
-
----
-
-## Tips for Success
-
-- Start by sketching a **flow diagram** to visualize agent responsibilities and interactions.
-- Test individual agent tools before full orchestration.
-- Always include **dates** in customer requests when passing data between agents.
-- Ensure every quote includes **bulk discounts** and uses past data when available.
-- Use the **exact item names** from the database to avoid transaction failures.
-
----
-
-## Submission Checklist
-
-Make sure to submit the following files:
-
-1. Your completed `template.py` or `project_starter.py` with all agent logic
-2. A **workflow diagram** describing your agent architecture and data flow
-3. A `README.txt` or `design_notes.txt` explaining how your system works
-4. Outputs from your test run (like `test_results.csv`)
-
----
+Starter code and data © Udacity, see `LICENSE.md` (CC BY-NC-ND 4.0).
