@@ -1,0 +1,13 @@
+$ python action_planning_agent.py
+# run at 2026-12-14T09:40:45Z, OPENAI_BASE_URL from .env (local Codex proxy)
+
+Prompt: One morning I wanted to have scrambled eggs
+Extracted 8 steps:
+1. Crack eggs into a bowl.
+2. Beat eggs with a fork until mixed.
+3. Heat a pan with butter or oil over medium heat.
+4. Pour the egg mixture into the pan.
+5. Stir gently as the eggs cook.
+6. Remove from heat when the eggs are just set but still moist.
+7. Season with salt and pepper.
+8. Serve immediately.
