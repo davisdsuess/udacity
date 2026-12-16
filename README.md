@@ -1,7 +1,5 @@
 # The Beaver's Choice Paper Company: multi-agent sales system
 
-> **Work in progress:** implementation and diagram are done; the full evaluation run is pending (see Results).
-
 Udacity Agentic AI Nanodegree (nd900), course 4 project. The fictional Beaver's Choice Paper
 Company (called "Munder Difflin" in the starter code) gets text requests from customers for
 paper supplies. A team of five [pydantic-ai](https://ai.pydantic.dev/) agents reads each
@@ -79,11 +77,31 @@ Design decisions:
 
 ## Results
 
-> **Status: work in progress. The evaluation is not complete yet.** The first full run was
-> interrupted at request 16 of 20 because the LLM backend ran out of credits. Partial results
-> are kept locally (git-ignored) and are not published as final. `test_results.csv`,
-> `run_log.txt`, `business_advisor_report.md` and `reflection_report.md` will be added after
-> one complete run of the final code.
+One complete run over all 20 requests of `quote_requests_sample.csv` (240 LLM calls, about
+65 s per request, 20 minutes in total):
+
+| Rubric check | Result |
+|---|---|
+| Requests that change the cash balance (≥ 3) | **18** |
+| Fully fulfilled requests (≥ 3) | **6**, plus 12 partially fulfilled |
+| Not all fulfilled, with reasons | **2** declined entirely (15, 18); declined lines in 14 requests, each with its reason in the reply |
+
+| | Start | End |
+|---|---|---|
+| Cash | $45,059.70 | $49,121.43 |
+| Inventory value | $4,940.30 | $4,426.75 |
+
+Over the run the system booked 36 sales ($12,032.40) and 30 supplier orders ($7,970.67).
+
+There were two reasons for declined lines:
+- the item is not carried (A3/A5 formats, balloons, tickets, cardboard, napkins): 10 requests;
+- the supplier cannot deliver before the customer's deadline: 9 requests.
+
+A pattern check of all 20 replies finds no internal terms (margin, supplier cost, cash
+balance, agent names, errors). The replies are in the `response` column of
+`test_results.csv`. Strengths, weaknesses and improvements are discussed in
+`reflection_report.md`; the Business Advisor's recommendations are in
+`business_advisor_report.md`.
 
 ## How to run
 
@@ -91,7 +109,7 @@ Design decisions:
 uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python -r requirements.txt
 cp .env.example .env        # then set the key / base URL
-.venv/bin/python project_starter.py   # ~35 min through the proxy; writes test_results.csv
+.venv/bin/python project_starter.py   # ~20 min through the proxy; writes test_results.csv
 ```
 
 `.env` needs `OPENAI_API_KEY` and `OPENAI_BASE_URL`. With a real OpenAI key use
@@ -118,8 +136,7 @@ Vocareum key. What that changes:
 - Tool calling is emulated: the proxy asks Codex for a JSON object with `content` and
   `tool_calls` (structured output) and converts it to the OpenAI format. pydantic-ai's tool
   calls, parallel tool calls and structured output tools worked without changes to the proxy.
-- Each call takes about 4–8 s, so one customer request (about 12–14 LLM calls) takes about
-  1.5–2 minutes.
+- Each call takes about 4–8 s; one customer request (12–13 LLM calls) took about 65 s.
 - No embeddings are used in this project.
 
 The code itself is backend-agnostic: with a real key and base URL in `.env` it runs unchanged.

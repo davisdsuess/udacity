@@ -1,0 +1,151 @@
+request_id,request_date,cash_balance,inventory_value,response,order_status,items_fulfilled,items_declined,quote_total,llm_requests,seconds
+1,2025-04-01,45124.7,4875.3,"Thanks for your order! We booked order BCP-0001 for delivery on April 2, 2025.
+
+- Glossy paper, 200 sheets at $0.20 each ($40.00)
+- Cardstock, 100 sheets at $0.15 each ($15.00)
+- Colored paper, 100 sheets at $0.10 each ($10.00)
+
+Your total is $65.00. The 400-sheet order falls below the 1,000-sheet minimum for a bulk discount.
+
+The booking confirms the three paper types. A4 sizing, heavy white cardstock, and the color assortment are still unconfirmed.",fulfilled,Glossy paper; Cardstock; Colored paper,,65.0,12,59.8
+2,2025-04-03,45180.7,4875.3,"Thanks for your order! We’ve booked order BCP-0002 for delivery on April 8, 2025.
+
+Poster paper — 500 sheets at $0.25 each, $125.00
+Party streamers — 300 rolls at $0.05 each, $15.00
+
+Your total is $140.00. The 800 units ordered fall below the 1,000-unit minimum for a bulk discount.
+
+We don’t carry balloons. A local party supply store may be able to provide the 200 you need.",partially fulfilled,Poster paper; Party streamers,200 balloons,140.0,13,61.0
+3,2025-04-04,47805.76,4875.2,"Your order BCP-0003 is confirmed for delivery on April 12, 2025, ahead of your April 15 deadline.
+
+- A4 paper — 10,000 sheets at $0.05 per sheet, $500.00
+- Standard copy paper — 500 reams (250,000 sheets) at $0.04 per sheet, $10,000.00
+
+Your order of 260,000 sheets qualified for a 15% bulk discount of $1,575.00. The final total was $8,925.00.
+
+We don’t carry A3 paper, so the 5,000 A3 sheets weren’t included. We carry A4 and letter-size sheets if either size works for your conference materials.",partially fulfilled,A4 paper; Standard copy paper,"5,000 sheets of A3 paper",8925.0,13,64.9
+4,2025-04-05,47858.67,4845.349999999999,"Thanks for your order! We booked order BCP-0004 for delivery on April 10, 2025.
+
+Cardstock — 500 sheets at $0.15 per sheet, $75.00
+A4 paper — 250 sheets at $0.05 per sheet, $12.50
+
+The order totals $87.50. The 750 sheets are below the 1,000-sheet minimum for a bulk discount.
+
+The cardstock’s recycled content, quality grade, and color assortment are unconfirmed. If those specifications are essential for your reception, please get in touch so we can check available options.",fulfilled,Cardstock; A4 paper,,87.5,13,62.6
+5,2025-04-05,47935.92,4795.349999999999,"Thanks for your order! Order BCP-0005 is booked for delivery on April 10, 2025.
+
+- Colored paper (8.5 × 11 inches), 500 sheets at $0.10 each — $50.00
+- Cardstock, 300 sheets at $0.15 each — $45.00. The color assortment is unconfirmed.
+- Decorative adhesive tape (washi tape), 200 rolls at $0.20 each — $40.00
+
+Your order qualified for a 5% bulk discount because it reached 1,000 units. The discount saved you $6.75, bringing your total to $128.25.",fulfilled,Colored paper; Cardstock; Decorative adhesive tape (washi tape),,128.25,13,69.3
+6,2025-04-06,47962.87,4795.349999999999,"Thanks for your order! Your order BCP-0006 is confirmed for delivery on April 11, 2025.
+
+- Construction paper — 500 sheets at $0.07 each ($35.00)
+- Standard copy paper — 300 sheets at $0.04 each ($12.00)
+- Cardstock — 200 sheets at $0.15 each ($30.00)
+
+Your order of 1,000 sheets qualified for a 5% bulk discount, saving you $3.85. Your total is $73.15.",fulfilled,Construction paper; Standard copy paper; Cardstock,,73.15,13,67.9
+7,2025-04-07,48304.53,4476.75,"Thanks for your exhibition order! Order BCP-0007 is booked for delivery on April 12, 2025.
+
+- Glossy paper (A4), 500 sheets at $0.20 each — $100.00
+- Large poster paper (24 × 36 inches), 300 sheets at $1.00 each — $300.00
+- Cardstock, 200 sheets at $0.15 each — $30.00
+
+Your 1,000 units qualified for a 5% bulk discount of $21.50. Your total is $408.50.
+
+We don’t carry matte A3 paper. If a smaller size works for your exhibition, we carry A4 and letter-size sheet paper. The order includes 24 × 36 inch poster paper as a substitute for poster boards, and the cardstock is our standard catalog item with no confirmed heavyweight rating.",partially fulfilled,Glossy paper; Large poster paper (24x36 inches); Cardstock,1000 sheets of matte A3 paper,408.5,13,68.9
+8,2025-04-07,48486.53,4476.75,"Thanks for your order! We booked it under reference BCP-0008 for delivery on April 15, 2025.
+
+- Glossy paper (A4), 500 sheets at $0.20 per sheet = $100.00
+- Matte paper (A4), 1,000 sheets at $0.18 per sheet = $180.00
+- Recycled paper (A4), 3,000 sheets at $0.08 per sheet = $240.00
+
+Your 4,500 sheets qualified for a 5% bulk discount of $26.00. Your total was $494.00.
+
+We don’t carry A5 colored paper, so the 2,000 sheets weren’t included. If trimming is an option, A4 colored paper cut in half would give you A5 sheets.",partially fulfilled,Glossy paper; Matte paper; Recycled paper,2000 sheets of A5 colored paper,494.0,13,68.9
+9,2025-04-07,48491.53,4476.75,"Thanks for your order! Order BCP-0009 is booked for delivery on April 9, 2025.
+
+- A4 paper — 200 sheets at $0.05 each, $10.00.
+- Envelopes — 50 units at $0.05 each, $2.50. We couldn’t verify that the booked envelopes are 100% recycled kraft or confirm how many envelopes come in each unit.
+
+The total charged was $12.50. No bulk discount applied because the 250 units were below the 1,000-unit minimum.
+
+We don’t carry A3 glossy paper. We offer glossy paper in A4 and letter sizes.",partially fulfilled,A4 paper; Envelopes,100 sheets of A3 glossy paper,12.5,13,64.7
+13,2025-04-08,48503.53,4476.75,"Thanks for your order! We’ve booked order BCP-0013 for delivery on April 9, 2025.
+
+Cardstock — 200 sheets at $0.15 per sheet, for a line total of $30.00.
+No bulk discount applies because discounts start at 1,000 sheets. Your final total is $30.00.
+
+We can deliver all 500 sheets of A4 paper as early as April 13, 2025, after your April 10 deadline. If a smaller quantity would help for the gathering, we can check what’s available by April 10.",partially fulfilled,Cardstock,500 sheets of A4 printing paper,30.0,13,61.4
+12,2025-04-08,48524.33,4476.75,"Thanks for your order! We’ve booked order BCP-0012 for delivery on April 13, 2025.
+
+- Cardstock, 200 sheets at $0.15 each — $30.00
+- Standard copy paper, 500 sheets at $0.04 each — $20.00
+- Paper napkins, 100 at $0.02 each — $2.00
+
+Bulk discount applied — $0.00. The 5% discount starts at 1,000 units, and your order contains 800.
+
+Total charged — $52.00.",fulfilled,Cardstock; Standard copy paper; Paper napkins,,52.0,13,61.9
+10,2025-04-08,48582.33,4476.75,"Thanks for your order! We’ve booked order BCP-0010 for delivery on April 13, 2025.
+
+Glossy paper — 500 sheets at $0.20 per sheet, $100.00
+Cardstock — 300 sheets at $0.15 per sheet, $45.00
+
+Bulk discount $0.00. The 800-sheet order is below the 1,000-sheet minimum.
+Total charged $145.00.",fulfilled,Glossy paper; Cardstock,,145.0,13,66.4
+11,2025-04-08,48603.93,4476.75,"Thanks for your order! We booked order BCP-0011 for delivery on April 13, 2025.
+
+Matte paper (A4), 300 sheets at $0.18 each — $54.00.
+No bulk discount applies because discounts start at 1,000 sheets. Your total is $54.00.
+
+We don’t carry A3 glossy paper, so the 500 sheets weren’t included. If a smaller size works for your exhibition, we carry glossy paper in A4 and letter sizes.",partially fulfilled,Matte paper,500 sheets of A3 glossy paper,54.0,13,66.5
+14,2025-04-09,48633.93,4476.75,"Thanks for your order! We booked order BCP-0014 for delivery on April 14, 2025.
+
+Cardstock — 500 sheets at $0.15 per sheet, for a line total of $75.00.
+Bulk discount — $0.00. Bulk discounts start at 1,000 sheets.
+Total charged — $75.00.
+
+The 5,000 sheets of A4 paper and 2,000 sheets of assorted-color poster paper require restocking, so we can’t deliver them by April 15. The earliest delivery for those quantities is April 17, 2025, if your schedule allows.",partially fulfilled,Cardstock,"5,000 sheets of A4 paper; 2,000 sheets of poster paper in various colors",75.0,13,65.7
+15,2025-04-12,48633.93,4476.75,"Thanks for reaching out. We couldn’t supply the requested items by April 15, 2025.
+
+- 10,000 sheets of A4 white paper. The earliest delivery date for the full quantity was April 20, 2025.
+- 5,000 sheets of assorted-color A3 paper. We don’t carry A3 paper. Our sheet paper comes in A4 and letter sizes if either size works for your event.
+- 500 reams of cardboard for signage. We don’t carry cardboard. A signage supplier may be able to help with this quantity.",not fulfilled,,"10,000 sheets of A4 white paper; 5,000 sheets of A3 colored paper (assorted colors); 500 reams of cardboard for signage",0.0,4,23.0
+16,2025-04-13,48643.93,4476.75,"Thanks for your order! We booked order BCP-0016 for delivery on April 15, 2025.
+
+Poster paper (our alternative to poster board), 100 sheets at $0.25 per sheet, comes to $25.00. The order was below the 1,000-sheet minimum for a bulk discount. Your final total is $25.00.
+
+The 500 sheets of A4 printer paper and 200 sheets of colorful construction paper can arrive as early as April 18, 2025, after your assembly deadline.",partially fulfilled,Poster paper,500 sheets of A4 printer paper; 200 sheets of colorful construction paper,25.0,13,62.9
+17,2025-04-14,48693.93,4426.75,"Thanks for your order! We booked order BCP-0017 for delivery on April 15, 2025.
+
+Paper plates — 500 at $0.10 each, for a line total of $50.00. We couldn’t verify that the plates are biodegradable.
+
+Your total was $50.00. Bulk discounts start at 1,000 units, so no discount applied to the 500 plates.
+
+We couldn’t supply the following for your reception:
+
+- 1,000 sheets of A4 white printer paper — earliest delivery April 19, 2025.
+- 500 sheets of assorted-color A3 paper — we don’t carry A3. We carry A4 and letter-size paper if either size works for you.
+- 2,000 white table napkins — earliest delivery for paper napkins April 22, 2025. We couldn’t verify the color.
+- 1,000 biodegradable paper cups — earliest delivery for paper cups April 19, 2025. We couldn’t verify biodegradability.",partially fulfilled,Paper plates,1000 sheets of A4 white printer paper; 500 sheets of A3 colored paper (assorted colors); 2000 table napkins (white); 1000 paper cups (biodegradable),50.0,12,66.2
+18,2025-04-14,48693.93,4426.75,"Thanks for reaching out. We couldn’t book your order because the earliest we can deliver the requested quantities is April 19, 2025, after your April 15 deadline. This applies to all three items:
+
+- 500 sheets of high-quality white cardstock
+- 1,000 sheets of standard copy paper
+- 200 sheets of assorted colored paper
+
+If April 19 works for you, we can check availability for that date. If April 15 is firm, we can check whether smaller quantities of cardstock and colored paper would arrive in time.",not fulfilled,,500 sheets of high-quality white cardstock; 1000 sheets of standard printing paper; 200 sheets of colored paper in assorted colors,0.0,4,26.2
+19,2025-04-15,48746.43,4426.75,"Thanks for your order! Order BCP-0019 is confirmed for delivery on April 20, 2025.
+
+Cardstock (assorted colors): 1,000 sheets at $0.15 per sheet, for a line total of $150.00. Your 1,000-sheet order qualifies for a 5% bulk discount of $7.50, bringing the final total to $142.50.
+
+The 2,000 sheets of A4 glossy paper can arrive on April 23 at the earliest, after your deadline. We don’t carry A3 matte paper. If a smaller size works for your exhibition, we offer sheet paper in A4 and letter sizes.",partially fulfilled,Cardstock,2000 sheets of A4 glossy paper; 1500 sheets of A3 matte paper,142.5,13,64.3
+20,2025-04-17,49121.43,4426.75,"Thanks for your order! We booked order BCP-0020 for delivery on April 25, 2025, ahead of your May 15 deadline.
+
+- Flyers — 5,000 at $0.15 each, $750.00
+- Poster paper — 2,000 sheets at $0.25 each, $500.00
+
+Your 7,000 units qualified for a 10% bulk discount, saving you $125.00. Your total is $1,125.00.
+
+We don’t carry event tickets, so the 10,000 tickets weren’t included. An event ticket printer can help with those.",partially fulfilled,Flyers; Poster paper,"10,000 tickets",1125.0,13,65.1
