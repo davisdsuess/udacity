@@ -30,11 +30,14 @@ uses the names in the rubric** (`ITINERARY_AGENT_SYSTEM_PROMPT`, `ACTIVITY_AND_W
 
 The rubric matches the starter that the Udacity workspace hands out: `project_starter.ipynb` plus the helper
 module `project_lib.py`, as described in the project instructions. That pair is not in the public course repo,
-so it was taken from two independent public uploads of the untouched workspace files
+so it was first taken from two independent public uploads of the untouched workspace files
 (`ru14/llm-agent-trip-planner` commit `40db9a6` "Add files via upload" and `Ashish-Soni08/AgentsVille-Trip-Planner`
-commit `2c1e0c1` "Add official starter code"), which are **byte-identical** to each other (the `project_lib.py`
-is also identical to a third upload). The first commit of this repo contains exactly these two files plus the
-course repo's `LICENSE.md`, unchanged.
+commit `2c1e0c1` "Add official starter code"), which are byte-identical to each other. Both files were then
+checked against a freshly started Udacity project workspace (classroom version 1.3.139, 2026-12-16): the workspace
+holds only these two files, and both have the same SHA-256 as the files in this repo's first commit
+(`project_lib.py` 34,913 bytes, `project_starter.ipynb` 62,282 bytes, 41 cells). So the starter here **is** the
+classroom starter. The first commit of this repo contains exactly these two files plus the course repo's
+`LICENSE.md`, unchanged.
 
 ## How the rubric is met
 
