@@ -1,149 +1,144 @@
 # A Dynamic Risk Assessment System
 
-Starter files for the **A Dynamic Risk Assessment System** project in Udacity's **ML Model Scoring and Monitoring** course (`cd0583`). Build a workflow that trains, deploys, evaluates, and monitors a model for corporate-client attrition risk.
+Completed project for **A Dynamic Risk Assessment System** (Udacity *ML Model Scoring and Monitoring*, `cd0583`, part of the Machine Learning DevOps Engineer Nanodegree `nd0821`).
 
-This repository contains **unfinished templates**, not a completed solution. Several files intentionally contain blank assignments or incomplete function bodies and will raise syntax errors until you implement them. Installing dependencies alone does not make the pipeline runnable.
+The system predicts the attrition risk of corporate clients and keeps that model up to date. It ingests new data, checks the deployed model for drift, retrains and redeploys when needed, runs diagnostics, publishes predictions and diagnostics through a Flask API, and runs the whole process on a schedule with cron.
 
-Follow the [project classroom](https://learn.udacity.com/cd0583?version=1.2&lessonKey=f247329b-1a30-4dd7-807f-ef12cd975ae3&conceptKey=d7b9b451-4ee0-4b5d-bd99-64f5a67c44fd) and its rubric for the full requirements and submission instructions. Classroom access requires enrollment.
+Built from the starter repository [udacity/cd0583-project-starter-file](https://github.com/udacity/cd0583-project-starter-file). The starter's history is kept, so the first commits are the unchanged templates.
 
-## Set up your environment
+> **Submission format:** this project is submitted to Udacity as a **ZIP file** (see [Submission](#submission)). This GitHub repository is a public mirror of the same work.
 
-Clone the repository and work from its root directory; the templates load `config.json` and data using relative paths.
+## Environment
 
-```bash
-git clone https://github.com/udacity/cd0583-project-starter-file.git
-cd cd0583-project-starter-file
-```
-
-### Development container
-
-The repository includes a Python 3.14 development-container configuration. With Docker and the VS Code Dev Containers extension available, open the repository and select **Dev Containers: Reopen in Container**. In the container terminal, install the dependencies:
+* Python **3.13** (macOS ARM64), with exactly the versions pinned in `requirements.txt` (`pip check`: no broken requirements).
+* Run every script **from the repository root**: all paths in `config.json` are relative to it.
 
 ```bash
-python -m pip install -r requirements.txt
-python -m pip check
-```
-
-The container configuration does not install dependencies automatically.
-
-### Local Python environment
-
-The dependency set has been checked with Python 3.14.3 on Linux ARM64. Other platforms have not been runtime-verified for this starter.
-
-On macOS or Linux, create and activate a virtual environment:
-
-```bash
-python3.14 -m venv .venv
+uv venv -p 3.13 .venv            # or: python3.13 -m venv .venv
+uv pip install -p .venv/bin/python -r requirements.txt pip
 source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip check
 ```
 
-## Repository layout
+`pip` is installed into the venv on purpose, because `diagnostics.outdated_packages_list()` asks pip for the latest package versions.
 
-| File or directory | Purpose |
-| --- | --- |
-| `ingestion.py` | Implement data ingestion and ingestion records. |
-| `training.py` | Implement model training and model persistence. |
-| `scoring.py` | Implement model scoring. |
-| `deployment.py` | Implement deployment of the model and associated records. |
-| `diagnostics.py` | Implement predictions, dataset statistics, missing-data checks, timing, and dependency diagnostics. |
-| `reporting.py` | Implement model-performance reports. |
-| `app.py` | Implement the Flask API endpoints. |
-| `apicalls.py` | Implement API calls and save their combined responses. |
-| `fullprocess.py` | Implement the new-data and model-drift automation workflow. |
-| `wsgi.py` | Expose the Flask application to a WSGI server. |
-| `config.json` | Configure input, output, test-data, and deployment paths. |
-| `requirements.txt` | Pin the project's Python dependencies. |
-| `practicedata/` | Supplied practice inputs: `dataset1.csv` and `dataset2.csv`. |
-| `sourcedata/` | Supplied source inputs: `dataset3.csv` and `dataset4.csv`. |
-| `testdata/` | Supplied evaluation input: `testdata.csv`. |
-| `ingesteddata/` | Destination for your ingestion outputs. |
-| `practicemodels/` | Destination for your practice models and reports. |
-| `models/` | Destination for your later-stage models and reports. |
-| `production_deployment/` | Destination for your deployed model and associated records. |
+## Configuration (`config.json`)
 
-The five supplied CSV files contain fabricated corporate data. The four output directories initially contain only `.gitkeep` files; these preserve the directory structure and are not input data.
+| Key | Practice run (Steps 1–4) | Final run (Step 5, committed) |
+| --- | --- | --- |
+| `input_folder_path` | `practicedata` | `sourcedata` |
+| `output_folder_path` | `ingesteddata` | `ingesteddata` |
+| `test_data_path` | `testdata` | `testdata` |
+| `output_model_path` | `practicemodels` | `models` |
+| `prod_deployment_path` | `production_deployment` | `production_deployment` |
 
-## Configuration
+## Scripts
 
-The starter begins with practice paths:
+| Step | Script | What it does |
+| --- | --- | --- |
+| 1 | `ingestion.py` | Finds **every** `*.csv` in `input_folder_path` (no hard-coded names), concatenates them, drops duplicate rows, and writes `finaldata.csv` and `ingestedfiles.txt` (one ingested file name per line) to `output_folder_path`. |
+| 2 | `training.py` | Trains the prescribed `LogisticRegression` (settings unchanged from the starter) on `lastmonth_activity`, `lastyear_activity` and `number_of_employees`, with target `exited`; `corporation` is not used. Pickles the model to `output_model_path/trainedmodel.pkl`. |
+| 2 | `scoring.py` | `score_model(model, dataframe, score_path=None)` returns the F1 score. It writes `latestscore.txt` **only** when `score_path` is given. Run as a script, it scores `output_model_path/trainedmodel.pkl` on `testdata.csv` and writes `output_model_path/latestscore.txt`. |
+| 2 | `deployment.py` | Copies `trainedmodel.pkl` and `latestscore.txt` (from `output_model_path`) and `ingestedfiles.txt` (from `output_folder_path`) to `production_deployment/`. It creates no new files. |
+| 3 | `diagnostics.py` | `model_predictions(df)` uses the **deployed** model. `dataframe_summary()` returns `[column, mean, median, std]` for each numeric column of `finaldata.csv`. `missing_data()` returns the NA percentage per column. `execution_time()` returns `[ingestion s, training s]`. `outdated_packages_list()` returns `[package, installed, latest]` for every package in `requirements.txt`, using pip and upgrading nothing. |
+| 4 | `reporting.py` | Plots the confusion matrix of the deployed model on `testdata.csv` and saves it as `output_model_path/confusionmatrix.png`. An optional argument sets a different file name. |
+| 4 | `app.py` | Flask API on port 8000: `POST /prediction` (`{"filelocation": "testdata/testdata.csv"}`), `GET /scoring`, `GET /summarystats` and `GET /diagnostics`. Every endpoint returns HTTP 200. |
+| 4 | `apicalls.py` | Sends real HTTP requests to all four endpoints, combines the responses (each with its status code) and writes them to `output_model_path/apireturns.txt`. An optional argument sets a different file name. |
+| 4 | `wsgi.py` | WSGI entry point (`gunicorn wsgi:app`). |
+| 5 | `fullprocess.py` | The automated monitoring process, described below. |
+| 5 | `cronjob.txt` | One-line cron entry that runs `fullprocess.py` every 10 minutes. |
 
-| Setting | Initial value |
-| --- | --- |
-| `input_folder_path` | `practicedata` |
-| `output_folder_path` | `ingesteddata` |
-| `test_data_path` | `testdata` |
-| `output_model_path` | `practicemodels` |
-| `prod_deployment_path` | `production_deployment` |
+### Design decisions
 
-For the process-automation stage, follow the classroom instructions to switch `input_folder_path` to `sourcedata` and `output_model_path` to `models`. Keep the directory structure consistent when using a local environment or the Udacity Workspace.
+* **The baseline score is never overwritten by accident.** The `/scoring` endpoint and the drift check call `score_model` without `score_path`. Only Step 2 and replacement training write `latestscore.txt`, and always for the model that is deployed next to it.
+* **Timing never touches production.** `execution_time()` runs `ingestion.py` and `training.py` as subprocesses inside a temporary copy of the project (`config.json`, the two scripts and the input folder). Their outputs never reach `ingesteddata/`, the model folders or `production_deployment/`.
+* **The API always serves the current model.** It loads the deployed model on every request, so a redeployment takes effect without restarting the API.
+* **`fullprocess.py` works under cron.** If the API is not reachable, `fullprocess.py` starts `app.py` for that run and stops it afterwards. That way the second reports are always produced through real HTTP calls.
 
-## Complete the project
+### `fullprocess.py` logic
 
-1. **Data ingestion:** combine the input CSV data and record which files were ingested.
-2. **Training, scoring, and deployment:** train and evaluate a model, then deploy it with its score and ingestion records.
-3. **Diagnostics:** implement prediction, data-quality, timing, and dependency checks.
-4. **Reporting and API:** generate a confusion-matrix report, implement the endpoints below, and save their combined responses.
-5. **Process automation:** stop if there is no new data. Otherwise, ingest and check for drift, retrain and redeploy only when needed, then generate reports using the current deployed model in either case. Configure the required cron job according to the classroom instructions.
+1. Read `production_deployment/ingestedfiles.txt` and compare it with the CSV files in `input_folder_path`. If there are **no new files, it stops** before the drift check and before any reports.
+2. If there are new files, run the ingestion.
+3. **Drift check:** score the *deployed* model on the newly ingested `finaldata.csv` and compare the result with the deployed `latestscore.txt`. Neither file is modified.
+4. If the new F1 is **lower**, that is drift: retrain, score the replacement on `testdata.csv` into `models/latestscore.txt`, and deploy (model, new score, current `ingestedfiles.txt`). If the new F1 is **equal or higher**, keep the deployed model and the baseline unchanged.
+5. In both cases, run reporting (`models/confusionmatrix2.png`) and the API calls (`models/apireturns2.txt`) against the current deployed model. The first-run `confusionmatrix.png` and `apireturns.txt` are left as they are.
 
-These are implementation tasks, not features already provided by the templates. Generated models, scores, reports, API responses, and a completed cron job are intentionally absent from the starter.
-
-Calculate the mean, median, and standard deviation for each numeric column in the ingested dataset and return the results as a Python list. Calculate missing-value percentages for every column. Time ingestion and training, as specified by Step 3 and the rubric, without replacing the deployed model.
-
-Pass a model and a DataFrame explicitly to `score_model(model, dataframe, score_path=None)`. Use the following model, data, and score-saving behavior in each context:
-
-| Context | Model | Evaluation data | Save a score? |
-| --- | --- | --- | --- |
-| Step 2 and replacement training | `output_model_path` | `test_data_path/testdata.csv` | `output_model_path/latestscore.txt` |
-| `/scoring` API | `prod_deployment_path` | `test_data_path/testdata.csv` | No |
-| Drift check | Same deployed model | Newly ingested data | No |
-
-Retrain only when the drift-check F1 score is lower than the deployed baseline. Score the replacement before deploying it so that its `latestscore.txt` belongs to that model. The prediction helper accepts a DataFrame; the API must load the dataset location supplied by its caller before invoking it.
-
-After processing new data, run reporting and API calls whether or not drift occurred, completing any redeployment first. Use the current deployed model and configured test data for the confusion matrix and API score. Save `confusionmatrix2.png` and `apireturns2.txt` while preserving the first-run files. Without drift, keep the deployed model and baseline score unchanged; identical predictions, scores, and confusion matrices are valid when the model and test data are unchanged. Timing and dependency results may vary. Do not force retraining or alter the baseline to produce different reports.
-
-### API development
-
-After implementing the required functions and creating the necessary data and model artifacts, start the development API from the repository root:
+## How to run
 
 ```bash
-python app.py
+# Steps 1–4: practice configuration
+python ingestion.py
+python training.py
+python scoring.py
+python deployment.py
+python diagnostics.py
+python reporting.py
+python app.py &          # API on http://127.0.0.1:8000
+python apicalls.py       # -> practicemodels/apireturns.txt
+
+# Step 5: set input_folder_path=sourcedata, output_model_path=models, then
+python fullprocess.py    # -> models/confusionmatrix2.png, models/apireturns2.txt
+
+# Scheduling (Udacity Workspace)
+service cron start
+crontab -e               # paste the line from cronjob.txt (adapt the absolute paths)
+crontab -l
 ```
 
-The template uses port **8000**. In a second terminal using the same Python environment, run your completed `apicalls.py` against `http://127.0.0.1:8000`.
+`cronjob.txt` holds the entry with this project's absolute paths. It was written to the file only and was not installed as a live crontab on the development machine.
 
-| Method | Endpoint | Intended response |
+## Results
+
+All values below are copied from the generated files.
+
+### Practice run (`practicedata`, `practicemodels`)
+
+* Ingestion: `dataset1.csv` (17 rows) and `dataset2.csv` (19 rows) gave 36 rows, or **26 unique rows** in `ingesteddata/finaldata.csv`.
+* Test-set F1 of the trained model (`practicemodels/latestscore.txt`): **0.5714285714285714**.
+* Confusion matrix on `testdata.csv` (`practicemodels/confusionmatrix.png`): TN 0, FP 2, FN 1, TP 2. That gives precision 0.5, recall 0.667 and F1 0.571.
+* Deployed-model predictions on the 5 test rows: `[0, 1, 1, 1, 1]`.
+* Summary statistics of the practice data `[column, mean, median, std]`:
+  * `lastmonth_activity`: 165.65, 73.0, 284.03
+  * `lastyear_activity`: 1502.92, 955.0, 2192.64
+  * `number_of_employees`: 26.88, 14.0, 31.35
+  * `exited`: 0.577, 1.0, 0.504
+* Missing data: 0 % in every column.
+
+### Final automated run (`sourcedata`, `models`)
+
+* The deployed record held `dataset1.csv` and `dataset2.csv`. **`dataset3.csv` and `dataset4.csv` are new**, so they were ingested (26 rows, all unique).
+* Drift check: the deployed model scores **F1 0.6923** on the new data against a deployed baseline of **0.5714**. The new score is not lower, so there is **no drift**. The deployed model and `latestscore.txt` were left unchanged, as checked byte for byte against `practicemodels/trainedmodel.pkl`.
+* Reports were generated against the unchanged deployed model. `models/confusionmatrix2.png` and the predictions and score in `models/apireturns2.txt` therefore match the first run, which the project instructions say is expected. The summary statistics in `apireturns2.txt` now describe the ingested source data (for example, mean `lastmonth_activity` is 5625.92). Timings and dependency results vary from run to run.
+
+### Branch validation
+
+The starter ships synthetic fixtures for checking each branch. Each scenario ran in its own copy of the project, starting from the practice deployment:
+
+| `input_folder_path` | Deployed model F1 on scenario data | Behaviour observed |
 | --- | --- | --- |
-| POST | `/prediction` | Predictions for the supplied dataset location. |
-| GET | `/scoring` | The deployed model's score. |
-| GET | `/summarystats` | Dataset summary statistics. |
-| GET | `/diagnostics` | Timing, missing-data, and dependency diagnostics. |
+| `practicedata` | not evaluated | Stopped: no new data, no reports. |
+| `validation_data/no_drift` | 1.0 | Kept the model and baseline (0.5714); both second reports written. |
+| `validation_data/drift` | 0.0 | Retrained, scored the replacement on test data (F1 0.5), deployed it and wrote both second reports. |
 
-The initial endpoint bodies do not return usable responses. Keep the model and data used by each endpoint consistent with the classroom requirements. The included Flask debug server is for development.
+These results match the expected values in the starter README.
 
-## Validate the automation branches
+## Notes
 
-`validation_data/no_drift/no_drift.csv` and `validation_data/drift/drift.csv` are synthetic fixtures for checking control flow, not realistic performance benchmarks. Each contains eight unique rows and both target classes. They share feature values but deliberately use opposite labels. Keep them separate from `practicedata`, `sourcedata`, and `testdata`; do not ingest the entire `validation_data` tree.
-
-Before each scenario, use an independent project copy and complete Steps 1–4 with the original practice configuration. Train on all 26 deduplicated practice rows, use the three specified features and the Logistic Regression settings in `training.py`, and score on the unchanged `testdata/testdata.csv`. Deploy that model, its score, and the practice ingestion record. Preserve these initial artifacts; do not carry a scenario's replacement model or ingestion record into another scenario.
-
-Then set `input_folder_path` as shown below, set `output_model_path` to `models`, and run your completed `fullprocess.py` with the API running from the same project root.
-
-| Scenario / `input_folder_path` | Initial model F1 on scenario data | Expected behavior |
-| --- | --- | --- |
-| No new data / `practicedata` | Not evaluated | Stop; no retraining, deployment, or second reports. |
-| No drift / `validation_data/no_drift` | 1.0 | Keep the deployed model and baseline; generate both second reports. |
-| Drift / `validation_data/drift` | 0.0 | Retrain, score the replacement on test data, deploy, then generate both second reports. |
-
-The initial test-data baseline is approximately **0.5714**. These values were checked with Python 3.13.15 and scikit-learn 1.8.0 on macOS ARM64; they assume the initial model described above. A different model or preprocessing may change the comparison. Do not edit the baseline score to force a branch. In the drift scenario, 0.0 is the initial deployed model's score on the fixture, not the replacement model's test score.
-
-Check that each new-data scenario creates `confusionmatrix2.png` and `apireturns2.txt` and preserves the first-run reports. In the no-drift scenario, also confirm that the deployed model and baseline score remain unchanged. Restore the classroom configuration (`sourcedata` and `models`) for the final project run.
+* scikit-learn 1.8 emits a `FutureWarning` about `penalty='l2'` for the logistic-regression settings that `training.py` prescribes. The settings were kept unchanged, as the instructions require. The warning has no effect on the results.
+* The dependency check reports newer releases for several pinned packages, such as pandas, numpy and scikit-learn. These are reported only and not upgraded.
+* Because `ingestedfiles.txt` in `production_deployment/` changes only on redeployment, a no-drift run detects the same "new" files again on the next cron run and regenerates the second reports. The deployed model and baseline stay untouched. This follows the rubric's flow exactly.
 
 ## Submission
 
-Use the classroom rubric as the final checklist. Submit the required scripts and generated outputs in a ZIP, including both report pairs (`confusionmatrix.png` / `apireturns.txt` and `confusionmatrix2.png` / `apireturns2.txt`) and `cronjob.txt`. The second pair is required after new-data processing even without drift. The starter repository itself is not a completed submission.
+The ZIP (`dynamic_risk_assessment_submission.zip`) contains everything on the rubric checklist, in the repository's folder layout:
+
+* the 10 scripts, `config.json` (final paths), `requirements.txt` and `cronjob.txt`
+* `ingesteddata/finaldata.csv` and `ingesteddata/ingestedfiles.txt` **from the practice data**, as the checklist requires (taken from the practice-run commit)
+* `practicemodels/trainedmodel.pkl`, `latestscore.txt`, `confusionmatrix.png` and `apireturns.txt`
+* `models/confusionmatrix2.png` and `models/apireturns2.txt`
+* `production_deployment/`, the final deployed state, included as additional evidence
+
+At the repository's HEAD, `ingesteddata/` holds the state after the final `sourcedata` run. The practice-data version is in the commit "Practice run: …".
 
 ## License
 
-See [LICENSE](LICENSE) for the repository's license terms.
+See [LICENSE](LICENSE).
