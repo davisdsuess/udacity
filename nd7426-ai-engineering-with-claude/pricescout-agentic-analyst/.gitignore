@@ -1,0 +1,15 @@
+# secrets
+.env
+
+# generated at runtime
+test.db
+scraped_content/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# environment
+.venv/
+
+# submission archive
+*.zip
