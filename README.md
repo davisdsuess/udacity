@@ -1,62 +1,82 @@
-[//]: # (Image References)
+# Tennis: Collaboration and Competition with Self-Play DDPG
 
-[image1]: https://user-images.githubusercontent.com/10624937/42135623-e770e354-7d12-11e8-998d-29fc74429ca2.gif "Trained Agent"
-[image2]: https://user-images.githubusercontent.com/10624937/42135622-e55fb586-7d12-11e8-8a54-3c31da15a90a.gif "Soccer"
+Project 3 of the Udacity Deep Reinforcement Learning Nanodegree: two rackets learn to keep
+a ball in play over a net (Unity ML-Agents Tennis).
+
+![Scores](scores.png)
+
+## The environment
+
+| | |
+|---|---|
+| **Agents** | 2 players, each controlling one racket |
+| **Reward** | +0.1 for hitting the ball over the net, −0.01 if the ball hits the ground or goes out of bounds |
+| **State** | 24 continuous values per player: 8 variables (position and velocity of ball and racket) stacked over 3 frames, in the player's own frame of reference |
+| **Actions** | 2 continuous values per player in [−1, 1]: move towards/away from the net, and jump |
+| **Episode** | ends when the ball drops or goes out |
+| **Solved** | the episode score (the **maximum** of the two players' returns), averaged over **100 consecutive episodes, is at least +0.5** |
+
+The environment is the Udacity build of Unity ML-Agents 0.4 ("TennisBrain").
+
+## Getting started
+
+1. **Python 3.10** and the dependencies:
+
+   ```bash
+   python3.10 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   pip install --no-deps ./python      # Udacity's unityagents 0.4 package (bundled)
+   ```
+
+   `unityagents` is installed without its pinned 2018 dependencies (TensorFlow 1.7,
+   protobuf 3.5); it only needs `protobuf<4`, `grpcio`, `numpy` and `Pillow`, which
+   `requirements.txt` provides.
+
+2. **Download the environment** for your operating system and unzip it into `envs/`:
 
 
-# Project 3: Collaboration and Competition
+   - Linux: [Tennis_Linux.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis_Linux.zip)
+     (headless: [Tennis_Linux_NoVis.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis_Linux_NoVis.zip))
+   - macOS (Intel): [Tennis.app.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis.app.zip)
+   - Windows: [32-bit](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis_Windows_x86.zip),
+     [64-bit](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis_Windows_x86_64.zip)
 
-### Introduction
+## Training and running the agent
 
-For this project, you will work with the [Tennis](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Learning-Environment-Examples.md#tennis) environment.
+```bash
+python train.py --env envs/Tennis_Linux_NoVis/Tennis.x86_64     # train until solved
+python train.py --env envs/Tennis.app --watch                     # watch the trained players
+python train.py --env envs/Tennis_Linux_NoVis/Tennis.x86_64 --evaluate 100   # greedy score of the actor
+python plot_scores.py                                             # scores.csv -> scores.png
+```
 
-![Trained Agent][image1]
+Training stops when the 100-episode average reaches +0.5. It writes `checkpoint_actor.pth`
+and `checkpoint_critic.pth` (the weights at the best 100-episode average) and `scores.csv`.
+Useful flags: `--keep-training`, `--episodes`, `--seed`.
 
-In this environment, two agents control rackets to bounce a ball over a net. If an agent hits the ball over the net, it receives a reward of +0.1.  If an agent lets a ball hit the ground or hits the ball out of bounds, it receives a reward of -0.01.  Thus, the goal of each agent is to keep the ball in play.
+### Apple Silicon (what was used for the results here)
 
-The observation space consists of 8 variables corresponding to the position and velocity of the ball and racket. Each agent receives its own, local observation.  Two continuous actions are available, corresponding to movement toward (or away from) the net, and jumping. 
+The Unity 2017 builds are x86_64-only, and their Mono runtime crashes under Rosetta. The
+`docker/` folder holds a sandbox image in which Python runs natively while the headless
+Linux build runs under `qemu-user`, plus a tiny `LD_PRELOAD` shim (`docker/map32.c`) that
+emulates `MAP_32BIT`, which Mono's JIT needs and qemu ignores:
 
-The task is episodic, and in order to solve the environment, your agents must get an average score of +0.5 (over 100 consecutive episodes, after taking the maximum over both agents). Specifically,
+```bash
+docker build -f docker/Dockerfile -t drlnd:qemu .
+docker run --rm --network none -v "$PWD":/work drlnd:qemu \
+    python train.py --env docker/qemu/Tennis          # needs envs/Tennis_Linux_NoVis/
+```
 
-- After each episode, we add up the rewards that each agent received (without discounting), to get a score for each agent. This yields 2 (potentially different) scores. We then take the maximum of these 2 scores.
-- This yields a single **score** for each episode.
+## Repository layout
 
-The environment is considered solved, when the average (over 100 episodes) of those **scores** is at least +0.5.
-
-### Getting Started
-
-1. Download the environment from one of the links below.  You need only select the environment that matches your operating system:
-    - Linux: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis_Linux.zip)
-    - Mac OSX: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis.app.zip)
-    - Windows (32-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis_Windows_x86.zip)
-    - Windows (64-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis_Windows_x86_64.zip)
-    
-    (_For Windows users_) Check out [this link](https://support.microsoft.com/en-us/help/827218/how-to-determine-whether-a-computer-is-running-a-32-bit-version-or-64) if you need help with determining if your computer is running a 32-bit version or 64-bit version of the Windows operating system.
-
-    (_For AWS_) If you'd like to train the agent on AWS (and have not [enabled a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md)), then please use [this link](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Tennis/Tennis_Linux_NoVis.zip) to obtain the "headless" version of the environment.  You will **not** be able to watch the agent without enabling a virtual screen, but you will be able to train the agent.  (_To watch the agent, you should follow the instructions to [enable a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md), and then download the environment for the **Linux** operating system above._)
-
-2. Place the file in the DRLND GitHub repository, in the `p3_collab-compet/` folder, and unzip (or decompress) the file. 
-
-### Instructions
-
-Follow the instructions in `Tennis.ipynb` to get started with training your own agent!  
-
-### (Optional) Challenge: Soccer Environment
-
-After you have successfully completed the project, you might like to solve the more difficult **Soccer** environment.
-
-![Soccer][image2]
-
-In this environment, the goal is to train a team of agents to play soccer.  
-
-You can read more about this environment in the ML-Agents GitHub [here](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Learning-Environment-Examples.md#soccer-twos).  To solve this harder task, you'll need to download a new Unity environment.  (**Note**: Udacity students should not submit a project with this new environment.)
-
-You need only select the environment that matches your operating system:
-- Linux: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Soccer/Soccer_Linux.zip)
-- Mac OSX: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Soccer/Soccer.app.zip)
-- Windows (32-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Soccer/Soccer_Windows_x86.zip)
-- Windows (64-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Soccer/Soccer_Windows_x86_64.zip)
-
-Then, place the file in the `p3_collab-compet/` folder in the DRLND GitHub repository, and unzip (or decompress) the file.  Next, open `Soccer.ipynb` and follow the instructions to learn how to use the Python API to control the agent.
-
-(_For AWS_) If you'd like to train the agents on AWS (and have not [enabled a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md)), then please use [this link](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P3/Soccer/Soccer_Linux_NoVis.zip) to obtain the "headless" version of the environment.  You will **not** be able to watch the agents without enabling a virtual screen, but you will be able to train the agents.  (_To watch the agents, you should follow the instructions to [enable a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md), and then download the environment for the **Linux** operating system above._)
+| File | Content |
+|---|---|
+| `train.py` | training loop, evaluation and watch mode (command line) |
+| `ddpg_agent.py` | self-play DDPG agent: one actor and critic shared by both players, shared replay buffer, decaying Ornstein-Uhlenbeck noise |
+| `model.py` | actor and critic networks |
+| `checkpoint_actor.pth`, `checkpoint_critic.pth` | weights of the trained agent |
+| `scores.csv`, `scores.png` | scores per episode of the training run in the report |
+| `Report.md` | algorithm, hyperparameters, results and ideas for future work |
+| `tests/` | unit tests on a stand-in environment (`python -m pytest tests`) |
+| `Tennis.ipynb`, `Soccer.ipynb`, `python/` | unchanged Udacity starter files |
+| `docker/` | Apple Silicon sandbox (see above) |
