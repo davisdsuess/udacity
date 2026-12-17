@@ -1,55 +1,86 @@
-[//]: # (Image References)
+# Banana Navigation with a Double/Dueling DQN
 
-[image1]: https://user-images.githubusercontent.com/10624937/42135619-d90f2f28-7d12-11e8-8823-82b970a54d7e.gif "Trained Agent"
+Project 1 of the Udacity Deep Reinforcement Learning Nanodegree: an agent learns,
+from scratch, to collect yellow bananas and avoid blue ones in a Unity ML-Agents world.
 
-# Project 1: Navigation
+**Result:** solved in **372 episodes** (100-episode average +13.02 at episode 472). After training
+to episode 1,000, the saved weights (best 100-episode average +16.29) score +14.17 on average over 100
+greedy evaluation episodes. Details in [Report.md](Report.md).
 
-### Introduction
+![Scores](scores.png)
 
-For this project, you will train an agent to navigate (and collect bananas!) in a large, square world.  
+## The environment
 
-![Trained Agent][image1]
+| | |
+|---|---|
+| **Reward** | +1 for a yellow banana, −1 for a blue banana |
+| **State** | 37 continuous values: the agent's velocity plus ray-based perception of objects in front of it |
+| **Actions** | 4 discrete actions: `0` forward, `1` backward, `2` turn left, `3` turn right |
+| **Episode** | 300 steps |
+| **Solved** | average score of **+13 over 100 consecutive episodes** |
 
-A reward of +1 is provided for collecting a yellow banana, and a reward of -1 is provided for collecting a blue banana.  Thus, the goal of your agent is to collect as many yellow bananas as possible while avoiding blue bananas.  
+The environment is the Udacity build of Unity ML-Agents 0.4 ("BananaBrain").
 
-The state space has 37 dimensions and contains the agent's velocity, along with ray-based perception of objects around agent's forward direction.  Given this information, the agent has to learn how to best select actions.  Four discrete actions are available, corresponding to:
-- **`0`** - move forward.
-- **`1`** - move backward.
-- **`2`** - turn left.
-- **`3`** - turn right.
+## Getting started
 
-The task is episodic, and in order to solve the environment, your agent must get an average score of +13 over 100 consecutive episodes.
+1. **Python 3.10** and the dependencies:
 
-### Getting Started
+   ```bash
+   python3.10 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   pip install --no-deps ./python      # Udacity's unityagents 0.4 package (bundled)
+   ```
 
-1. Download the environment from one of the links below.  You need only select the environment that matches your operating system:
-    - Linux: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana_Linux.zip)
-    - Mac OSX: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana.app.zip)
-    - Windows (32-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana_Windows_x86.zip)
-    - Windows (64-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana_Windows_x86_64.zip)
-    
-    (_For Windows users_) Check out [this link](https://support.microsoft.com/en-us/help/827218/how-to-determine-whether-a-computer-is-running-a-32-bit-version-or-64) if you need help with determining if your computer is running a 32-bit version or 64-bit version of the Windows operating system.
+   `unityagents` is installed without its pinned 2018 dependencies (TensorFlow 1.7,
+   protobuf 3.5); it only needs `protobuf<4`, `grpcio`, `numpy` and `Pillow`, which
+   `requirements.txt` provides.
 
-    (_For AWS_) If you'd like to train the agent on AWS (and have not [enabled a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md)), then please use [this link](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana_Linux_NoVis.zip) to obtain the environment.
+2. **Download the environment** for your operating system and unzip it into `envs/`:
 
-2. Place the file in the course GitHub repository, in the `p1_navigation/` folder, and unzip (or decompress) the file. 
+   - Linux: [Banana_Linux.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana_Linux.zip)
+     (headless: [Banana_Linux_NoVis.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana_Linux_NoVis.zip))
+   - macOS (Intel): [Banana.app.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana.app.zip)
+   - Windows: [32-bit](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana_Windows_x86.zip),
+     [64-bit](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/Banana_Windows_x86_64.zip)
 
-### Instructions
+## Training and running the agent
 
-Follow the instructions in `Navigation.ipynb` to get started with training your own agent!  
+```bash
+python train.py --env envs/Banana_Linux_NoVis/Banana.x86_64     # train until solved
+python train.py --env envs/Banana.app --watch                    # watch the trained agent
+python train.py --env envs/Banana_Linux_NoVis/Banana.x86_64 --evaluate 100   # greedy score of checkpoint.pth
+python plot_scores.py                                            # scores.csv -> scores.png
+```
 
-### (Optional) Challenge: Learning from Pixels
+Training stops when the 100-episode average reaches +13. It writes `checkpoint.pth`
+(the weights at the best 100-episode average) and `scores.csv`. Useful flags:
+`--keep-training`, `--no-double` (vanilla DQN target), `--no-dueling`, `--seed`.
 
-After you have successfully completed the project, if you're looking for an additional challenge, you have come to the right place!  In the project, your agent learned from information such as its velocity, along with ray-based perception of objects around its forward direction.  A more challenging task would be to learn directly from pixels!
+### Apple Silicon (what was used for the results here)
 
-To solve this harder task, you'll need to download a new Unity environment.  This environment is almost identical to the project environment, where the only difference is that the state is an 84 x 84 RGB image, corresponding to the agent's first-person view.  (**Note**: Udacity students should not submit a project with this new environment.)
+The Unity 2017 builds are x86_64-only, and their Mono runtime crashes under Rosetta. The
+`docker/` folder holds a sandbox image in which Python runs natively while the headless
+Linux build runs under `qemu-user`, plus a tiny `LD_PRELOAD` shim (`docker/map32.c`) that
+emulates `MAP_32BIT`, which Mono's JIT needs and qemu ignores:
 
-You need only select the environment that matches your operating system:
-- Linux: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/VisualBanana_Linux.zip)
-- Mac OSX: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/VisualBanana.app.zip)
-- Windows (32-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/VisualBanana_Windows_x86.zip)
-- Windows (64-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P1/Banana/VisualBanana_Windows_x86_64.zip)
+```bash
+docker build -f docker/Dockerfile -t drlnd:qemu .
+docker run --rm --network none -v "$PWD":/work drlnd:qemu \
+    python train.py --env docker/qemu/Banana          # needs envs/Banana_Linux_NoVis/
+```
 
-Then, place the file in the `p1_navigation/` folder in the course GitHub repository, and unzip (or decompress) the file.  Next, open `Navigation_Pixels.ipynb` and follow the instructions to learn how to use the Python API to control the agent.
+## Repository layout
 
-(_For AWS_) If you'd like to train the agent on AWS, you must follow the instructions to [set up X Server](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md), and then download the environment for the **Linux** operating system above.
+| File | Content |
+|---|---|
+| `train.py` | training loop, evaluation and watch mode (command line) |
+| `dqn_agent.py` | DQN agent: replay buffer, soft target updates, Double DQN target |
+| `model.py` | Q-network (dueling value/advantage heads) |
+| `checkpoint.pth` | weights of the trained agent |
+| `scores.csv`, `scores.png` | scores per episode of the training run in the report |
+| `train.log` | console log of that run (`python train.py --env … --episodes 1000 --keep-training`) |
+| `runs/` | the first run, which stopped as soon as the task was solved (see Report.md) |
+| `Report.md` | algorithm, hyperparameters, results and ideas for future work |
+| `tests/` | unit tests on a stand-in environment (`python -m pytest tests`) |
+| `Navigation.ipynb`, `Navigation_Pixels.ipynb`, `python/` | unchanged Udacity starter files |
+| `docker/` | Apple Silicon sandbox (see above) |
