@@ -4,3 +4,4 @@ __pycache__/
 .DS_Store
 .env
 data/
+saved_models/keypoints_model_best.pt

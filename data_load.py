@@ -35,6 +35,12 @@ class FacialKeypointsDataset(Dataset):
         # if image has an alpha color channel, get rid of it
         if(image.shape[2] == 4):
             image = image[:,:,0:3]
+
+        # Compatibility fix: newer matplotlib versions read JPEGs as float32 in [0, 1]
+        # (older versions returned uint8 in [0, 255]). The transforms below expect 0-255
+        # (Normalize divides by 255), so convert back to uint8 here.
+        if image.dtype != np.uint8:
+            image = (image * 255).round().astype(np.uint8)
         
         key_pts = self.key_pts_frame.iloc[idx, 1:].values
         key_pts = key_pts.astype('float').reshape(-1, 2)
