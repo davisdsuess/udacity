@@ -15,10 +15,11 @@ Workflows under a project's `.github/` do not run here. The original single-proj
 | [nd900-agentic-ai](nd900-agentic-ai) | Agentic AI | agentsville-trip-planner, agentic-workflow-project-management, udaplay-game-research-agent, beavers-choice-multi-agent-sales |
 | [nd229-intro-to-ml-with-pytorch](nd229-intro-to-ml-with-pytorch) | Intro to Machine Learning with PyTorch | finding-donors-charityml, cifar10-image-classifier, customer-segments-arvato |
 | [nd891-computer-vision](nd891-computer-vision) | Computer Vision | facial-keypoint-detection, slam-landmark-tracking |
+| [nd892-natural-language-processing](nd892-natural-language-processing) | Natural Language Processing | machine-translation-rnn (dnn-speech-recognizer in progress) |
 | [nd0821-ml-devops-engineer](nd0821-ml-devops-engineer) | ML DevOps Engineer | customer-churn-clean-code, dynamic-risk-assessment-system |
 | [nd893-deep-reinforcement-learning](nd893-deep-reinforcement-learning) | Deep Reinforcement Learning | drl-collab-compet-tennis (drl-navigation-dqn and drl-continuous-control-ddpg in progress) |
 | [cicd-course-collection](cicd-course-collection) | Application Deployment and CI/CD (course collection) | cosmochain-launch-monitor, census-income-fastapi |
 
-The nd892 (Natural Language Processing) part-of-speech project is the same as `nd898-artificial-intelligence/hmm-pos-tagger`.
+The nd892 part-of-speech project is the same as `nd898-artificial-intelligence/hmm-pos-tagger`.
 
 The two `upstream/` folders in nd7426 are git submodules: clone with `--recurse-submodules`.
