@@ -1,41 +1,55 @@
-# Introduction
-In this notebook, you will build a deep neural network that functions as part of an end-to-end machine translation pipeline. Your completed pipeline will accept English text as input and return the French translation.
+# Machine Translation with RNNs
 
-# Setup
+Project 2 of the Udacity **Natural Language Processing** Nanodegree (nd892). A recurrent neural network translates English sentences into French. The notebook builds the full pipeline: tokenizing and padding the text, four baseline architectures and a final model that combines them.
 
-This project requires GPU acceleration to run efficiently. Support is available to use either of the following two methods for accessing GPU-enabled cloud computing resources.
+## Graded files
 
-## Udacity Workspaces (Recommended)
+| File | Content |
+| --- | --- |
+| `machine_translation.ipynb` | The completed notebook with all outputs: `tokenize`, `pad`, the models `simple_model`, `embed_model`, `bd_model`, `encdec_model` and `model_final`, and the final predictions |
+| `machine_translation.html` | HTML export of the executed notebook |
+| `helper.py` | Unchanged data loader from the starter |
 
-Udacity Workspaces provide remote connection to GPU-enabled instances right from the classroom. Refer to the classroom lesson for this project to find an overview of navigating & using Jupyter notebook Workspaces.
+All unit tests in `project_tests.py` pass.
 
-## Amazon Web Services (Optional)
+## Models and results
 
-Please refer to the Udacity instructions for setting up a GPU instance for this project, and refer to the project instructions in the classroom for setup. The recommended AMI should include compatible versions of all required software and libraries to complete the project. [link for AIND students](https://classroom.udacity.com/nanodegrees/nd889/parts/16cf5df5-73f0-4afa-93a9-de5974257236/modules/53b2a19e-4e29-4ae7-aaf2-33d195dbdeba/lessons/2df3b94c-4f09-476a-8397-e8841b147f84/project)
+Each baseline was trained for 10 epochs with Adam (learning rate 1e-3, batch size 1024) on 80 % of the 137,861 sentence pairs. The accuracy is the per-word accuracy on the remaining 20 %.
 
-## Install
-- Python 3
-- NumPy
-- TensorFlow 1.x
-- Keras 2.x
+| Model | Architecture | Validation accuracy |
+| --- | --- | --- |
+| 1 Simple RNN | GRU(256), TimeDistributed Dense | 69.1 % |
+| 2 Embedding | Embedding(128), GRU(256), Dense | 90.5 % |
+| 3 Bidirectional | Bidirectional GRU(128), Dense | 70.0 % |
+| 4 Encoder-decoder | GRU(256) encoder, RepeatVector, GRU(256) decoder | 64.5 % |
+| **5 Final** | Embedding(256), bidirectional GRU(512) encoder, RepeatVector, bidirectional GRU(512) decoder, Dense(512, ReLU), Dropout(0.3), Dense | **98.6 %** |
 
-# Submission
-When you are ready to submit your project, do the following steps:
-1. Ensure you pass all points on the [rubric](https://review.udacity.com/#!/rubrics/1004/view).
-2. Submit the following in a zip file:
-  - `helper.py`
-  - `machine_translation.ipynb`
-  - `machine_translation.html`
+The final model was trained for 25 epochs. It translates both test sentences correctly:
 
-## Converting to HTML
+```
+he saw a old yellow truck
+-> il a vu un vieux camion jaune
 
-There are several ways to generate an HTML copy of the notebook:
+new jersey is sometimes quiet during autumn , and it is snowy in april .
+-> new jersey est parfois calme pendant l' automne et il est neigeux en avril
+```
 
- - Running the last cell of the notebook will export an HTML copy
+## Notes on the implementation
 
- - Navigating to **File -> Download as -> HTML (.html)** within the notebook
+- **Vocabulary size + 1.** The Keras tokenizer numbers words from 1 and padding uses id 0. The output layer therefore needs `len(word_index) + 1` classes, otherwise the highest word id falls outside the softmax.
+- **Learning-rate decay in the final model.** With a constant learning rate the last word of long sentences still flipped from epoch to epoch (for example `en avril` became `en` in some epochs), although the validation accuracy was already about 98 %. The final model therefore trains with 2e-3 for 10 epochs and then lowers the rate by 20 % per epoch.
+- **Seed.** `tf.keras.utils.set_random_seed(42)` fixes weight initialization and shuffling.
 
- - Using `nbconvert` from the command line
+## Run
 
-    $ pip install nbconvert
-    $ nbconvert machine_translation.ipynb
+```bash
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install "tensorflow==2.14.*" jupyter
+jupyter nbconvert --to notebook --execute --inplace machine_translation.ipynb
+```
+
+The full run takes about three hours on a laptop CPU; a GPU is much faster. The notebook was executed with Python 3.11 and TensorFlow/Keras 2.14.
+
+## License
+
+The starter code and data come from [udacity/cd0379-computing-with-natural-language](https://github.com/udacity/cd0379-computing-with-natural-language) (folder `project-machine-translation`, see `LICENSE.md`). Udacity's original README is kept as `README_udacity.md`.
