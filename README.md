@@ -17,7 +17,7 @@ Workflows under a project's `.github/` do not run here. The original single-proj
 | [nd891-computer-vision](nd891-computer-vision) | Computer Vision | facial-keypoint-detection, slam-landmark-tracking |
 | [nd892-natural-language-processing](nd892-natural-language-processing) | Natural Language Processing | machine-translation-rnn, dnn-speech-recognizer |
 | [nd0821-ml-devops-engineer](nd0821-ml-devops-engineer) | ML DevOps Engineer | customer-churn-clean-code, dynamic-risk-assessment-system |
-| [nd893-deep-reinforcement-learning](nd893-deep-reinforcement-learning) | Deep Reinforcement Learning | drl-navigation-dqn, drl-collab-compet-tennis (drl-continuous-control-ddpg in progress) |
+| [nd893-deep-reinforcement-learning](nd893-deep-reinforcement-learning) | Deep Reinforcement Learning | drl-navigation-dqn, drl-continuous-control-ddpg, drl-collab-compet-tennis |
 | [cicd-course-collection](cicd-course-collection) | Application Deployment and CI/CD (course collection) | cosmochain-launch-monitor, census-income-fastapi |
 
 The nd892 part-of-speech project is the same as `nd898-artificial-intelligence/hmm-pos-tagger`.
