@@ -3,6 +3,9 @@
 Project 3 of the Udacity Deep Reinforcement Learning Nanodegree: two rackets learn to keep
 a ball in play over a net (Unity ML-Agents Tennis).
 
+**Result:** solved in **767 episodes** (100-episode average +0.510 at episode 867); the saved
+actor scores +0.878 on average over 100 greedy evaluation episodes. Details in [Report.md](Report.md).
+
 ![Scores](scores.png)
 
 ## The environment
@@ -76,6 +79,7 @@ docker run --rm --network none -v "$PWD":/work drlnd:qemu \
 | `model.py` | actor and critic networks |
 | `checkpoint_actor.pth`, `checkpoint_critic.pth` | weights of the trained agent |
 | `scores.csv`, `scores.png` | scores per episode of the training run in the report |
+| `train.log` | console log of that training run |
 | `Report.md` | algorithm, hyperparameters, results and ideas for future work |
 | `tests/` | unit tests on a stand-in environment (`python -m pytest tests`) |
 | `Tennis.ipynb`, `Soccer.ipynb`, `python/` | unchanged Udacity starter files |
