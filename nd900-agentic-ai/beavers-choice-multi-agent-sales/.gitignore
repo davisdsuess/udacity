@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+logs/
+munder_difflin.db
+*.db
+.DS_Store
+node_modules/
+wip/

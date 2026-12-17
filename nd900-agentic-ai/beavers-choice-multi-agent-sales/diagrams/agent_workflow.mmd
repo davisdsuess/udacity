@@ -1,0 +1,73 @@
+%% Beaver's Choice Paper Company - multi-agent sales system (pydantic-ai)
+%% Render: mmdc -i diagrams/agent_workflow.mmd -o diagrams/agent_workflow.png -s 2 -b white
+flowchart TB
+    CUST(["Customer request<br/>text + request date + context"])
+
+    subgraph ORCH["① ORCHESTRATOR AGENT · delegates work, writes the customer reply"]
+        direction LR
+        O1["<b>delegate_inventory_check</b><br/>runs Inventory Agent"]
+        O2["<b>delegate_quote</b><br/>runs Quoting Agent<br/>(only if something is fulfillable)"]
+        O3["<b>delegate_order_finalization</b><br/>runs Sales Agent"]
+        O1 --> O2 --> O3
+    end
+
+    REPLY(["Customer reply<br/>order ref · items · unit prices · discount + reason ·<br/>total · delivery date · why items were declined<br/>(no costs, margins, stock counts or errors)"])
+
+    subgraph INV["② INVENTORY AGENT · stock & deadline feasibility"]
+        direction TB
+        I1["<b>get_inventory_snapshot</b><br/>purpose: list items in stock<br/>uses <u>get_all_inventory()</u>"]
+        I2["<b>check_item_availability</b>(item, qty, need_by)<br/>purpose: stock, reorder qty, earliest<br/>delivery vs deadline, budget check<br/>uses <u>get_stock_level()</u>,<br/><u>get_supplier_delivery_date()</u>, <u>get_cash_balance()</u>"]
+    end
+
+    subgraph QUO["③ QUOTING AGENT · pricing & discounts"]
+        direction TB
+        Q1["<b>find_similar_past_quotes</b>(terms)<br/>purpose: compare with past orders<br/>uses <u>search_quote_history()</u>"]
+        Q2["<b>calculate_quote</b>()<br/>purpose: list price × qty,<br/>bulk tiers 5 / 10 / 15 %<br/>uses catalog prices (paper_supplies)"]
+    end
+
+    subgraph SAL["④ SALES AGENT · order finalisation"]
+        direction TB
+        S1["<b>check_cash_balance</b><br/>uses <u>get_cash_balance()</u>"]
+        S2["<b>order_stock_from_supplier</b>(item)<br/>purpose: buy shortfall + safety stock<br/>uses <u>create_transaction('stock_orders')</u>,<br/><u>get_supplier_delivery_date()</u>"]
+        S3["<b>record_sale</b>(item)<br/>purpose: book sale at quoted price<br/>uses <u>get_stock_level()</u>,<br/><u>create_transaction('sales')</u>"]
+        S4["<b>get_financial_snapshot</b><br/>purpose: cash / inventory after order<br/>uses <u>generate_financial_report()</u>"]
+    end
+
+    subgraph ADV["⑤ BUSINESS ADVISOR AGENT · once, after all requests"]
+        direction TB
+        A1["<b>get_financial_report</b>(date)<br/>uses <u>generate_financial_report()</u>"]
+        A2["<b>get_transaction_summary</b><br/>purpose: sales vs purchases totals"]
+    end
+
+    DB[("SQLite database<br/>transactions · inventory ·<br/>quotes · quote_requests")]
+    STATE[["RequestState (per request)<br/>availability → quote → supplier orders / sales<br/>tools write numbers here; agents never retype them"]]
+
+    CUST --> ORCH
+    O1 == "request text + date" ==> INV
+    INV == "InventoryReport: catalog items, qty,<br/>can_fulfill, delivery date, reason" ==> O1
+    O2 == "fulfillable items" ==> QUO
+    QUO == "quote lines, discount, total,<br/>pricing explanation" ==> O2
+    O3 == "accepted quote + reorder quantities" ==> SAL
+    SAL == "order reference, booked items" ==> O3
+    ORCH --> REPLY
+
+    INV <-- "read stock, cash" --> DB
+    QUO <-- "read quote history" --> DB
+    SAL <-- "write transactions, read cash/stock" --> DB
+    ADV <-- "read report" --> DB
+    INV -. "availability" .-> STATE
+    QUO -. "quote" .-> STATE
+    SAL -. "transaction ids" .-> STATE
+    REPLY -. "outcomes of all 20 requests" .-> ADV
+    ADV --> REC(["business_advisor_report.md"])
+
+    classDef orch fill:#fdf2ff,stroke:#a35bd6
+    classDef inv fill:#effaf7,stroke:#2f9e82
+    classDef quo fill:#fff6ea,stroke:#d98a1c
+    classDef sal fill:#eef4ff,stroke:#3d6fd1
+    classDef adv fill:#f3f3f3,stroke:#777
+    class ORCH orch
+    class INV inv
+    class QUO quo
+    class SAL sal
+    class ADV adv
