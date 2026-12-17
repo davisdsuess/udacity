@@ -7,8 +7,16 @@ import java.time.format.DateTimeParseException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Turns a {@link Launch} into the multi-line text shown in the CLI and in notifications.
+ *
+ * <p>SpaceX and NASA have their own layouts; any other provider gets a generic two-line layout.
+ * Missing or blank values are always printed as {@code N/A}, never as {@code null} or empty text.
+ */
 public final class LaunchDetailsFormatter {
+    private static final String NOT_AVAILABLE = "N/A";
     private static final DateTimeFormatter TIME_OUTPUT_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
+    private static final Pattern TRAILING_OFFSET = Pattern.compile("([+-]\\d{2}:\\d{2})$");
 
     /**
      * Utility class constructor.
@@ -16,25 +24,28 @@ public final class LaunchDetailsFormatter {
     private LaunchDetailsFormatter() {
     }
 
-    /** Formats the launch output. */
+    /**
+     * Formats launch details with the provider-specific layout.
+     *
+     * @param provider provider label that selects the layout ("SpaceX", "NASA" or anything else).
+     * @param launch launch to format.
+     * @return formatted, multi-line launch details.
+     */
     public static String formatLaunchDetails(String provider, Launch launch) {
         if ("SpaceX".equals(provider)) {
-            String flight = launch.flightNumber == null ? "N/A" : launch.flightNumber;
-            String details = launch.details == null ? "N/A" : launch.details;
             DateTimeParts dateTime = splitUtcDateTime(launch.dateUtc);
             return String.format(
                 "Mission: %s%nFlight Number: %s%nDate: %s%nTime: %s%nTime Zone: %s%nDetails: %s",
                 launch.name,
-                flight,
+                orNotAvailable(launch.flightNumber),
                 dateTime.date,
                 dateTime.time,
                 dateTime.timezone,
-                details
+                orNotAvailable(launch.details)
             );
         }
 
         if ("NASA".equals(provider)) {
-            String details = launch.details == null ? "N/A" : launch.details;
             DateTimeParts dateTime = splitUtcDateTime(launch.dateUtc);
             return String.format(
                 "Mission: %s%nDate: %s%nTime: %s%nTime Zone: %s%nDetails: %s",
@@ -42,17 +53,35 @@ public final class LaunchDetailsFormatter {
                 dateTime.date,
                 dateTime.time,
                 dateTime.timezone,
-                details
+                orNotAvailable(launch.details)
             );
         }
 
         return String.format("Name: %s%nDate/Time: %s", launch.name, launch.dateUtc);
     }
 
-    /** Breaks date text into pieces. */
+    /**
+     * Returns the value, or {@code N/A} when it is null or only whitespace.
+     *
+     * @param value raw field value.
+     * @return display value.
+     */
+    private static String orNotAvailable(String value) {
+        return value == null || value.isBlank() ? NOT_AVAILABLE : value;
+    }
+
+    /**
+     * Splits a provider date-time into date, time and timezone label.
+     *
+     * <p>ISO-8601 values with an offset are parsed exactly. Anything else goes through a lenient
+     * fallback that cuts the text at the {@code T} separator.
+     *
+     * @param dateUtc raw provider date-time text.
+     * @return date, time and timezone parts ({@code N/A} where unknown).
+     */
     private static DateTimeParts splitUtcDateTime(String dateUtc) {
         if (dateUtc == null || dateUtc.isBlank()) {
-            return new DateTimeParts("N/A", "N/A", "N/A");
+            return new DateTimeParts(NOT_AVAILABLE, NOT_AVAILABLE, NOT_AVAILABLE);
         }
 
         try {
@@ -63,11 +92,12 @@ public final class LaunchDetailsFormatter {
                 formatTimezone(parsed.getOffset().getId())
             );
         } catch (DateTimeParseException ignored) {
-            // Fallback for non-ISO payloads.
+            // Not strict ISO-8601 with an offset: use the lenient fallback below.
         }
 
         String timezone = extractTimezone(dateUtc);
-        String normalized = dateUtc.replace("Z", "");
+        // Drop the zone designator so it does not end up inside the time part.
+        String normalized = TRAILING_OFFSET.matcher(dateUtc.replace("Z", "")).replaceFirst("");
         int tIndex = normalized.indexOf('T');
         if (tIndex > 0 && tIndex < normalized.length() - 1) {
             String datePart = normalized.substring(0, tIndex);
@@ -78,35 +108,39 @@ public final class LaunchDetailsFormatter {
             return new DateTimeParts(datePart, timePart, timezone);
         }
 
-        return new DateTimeParts(dateUtc, "N/A", timezone);
+        return new DateTimeParts(normalized, NOT_AVAILABLE, timezone);
     }
 
-    /** Pulls timezone info out. */
+    /**
+     * Extracts the timezone label from a raw (non-ISO) date-time string.
+     *
+     * @param rawDateTime raw date-time value.
+     * @return {@code UTC}, {@code UTC±hh:mm} or {@code N/A} when no zone is present.
+     */
     private static String extractTimezone(String rawDateTime) {
-        if (rawDateTime == null || rawDateTime.isBlank()) {
-            return "N/A";
-        }
         if (rawDateTime.endsWith("Z")) {
             return "UTC";
         }
 
-        Matcher tzMatch = Pattern.compile("([+-]\\d{2}:\\d{2})$").matcher(rawDateTime);
+        Matcher tzMatch = TRAILING_OFFSET.matcher(rawDateTime);
         if (tzMatch.find()) {
             return formatTimezone(tzMatch.group(1));
         }
-        return "N/A";
+        return NOT_AVAILABLE;
     }
 
-    /** Formats the timezone. */
+    /**
+     * Converts an offset id into the label used in the CLI.
+     *
+     * @param offset offset id such as {@code Z}, {@code +00:00} or {@code +02:30}.
+     * @return {@code UTC} for a zero offset, otherwise {@code UTC} followed by the offset.
+     */
     private static String formatTimezone(String offset) {
-        if (offset == null || offset.isBlank()) {
-            return "N/A";
-        }
         if ("Z".equals(offset) || "+00:00".equals(offset) || "-00:00".equals(offset)) {
             return "UTC";
         }
         if (offset.startsWith("+") || offset.startsWith("-")) {
-            return offset;
+            return "UTC" + offset;
         }
         return offset;
     }

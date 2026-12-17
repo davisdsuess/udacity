@@ -11,19 +11,37 @@ import com.cosmochain.support.UrlUtil;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+/**
+ * {@link UpcomingLaunchClient} for JSON launch APIs (Launch Library 2 and SpaceX-style payloads).
+ *
+ * <p>Accepts a top-level array, a {@code {"results": [...]}} wrapper or a single object, and
+ * normalises each entry into a {@link Launch}. Entries without id, name or date are dropped.
+ */
 public class ProviderLaunchApiClient implements UpcomingLaunchClient {
     private final String providerName;
     private final HttpGateway http;
     private final String url;
 
-    /** Makes the provider client. */
+    /**
+     * Creates a provider client.
+     *
+     * @param providerName provider label, also used as repository key.
+     * @param http gateway used for the GET request.
+     * @param url provider endpoint; its {@code limit} parameter is set per request.
+     */
     public ProviderLaunchApiClient(String providerName, HttpGateway http, String url) {
         this.providerName = providerName;
         this.http = http;
         this.url = url;
     }
 
-    /** Gets upcoming launches. */
+    /**
+     * Fetches up to {@code limit} upcoming launches.
+     *
+     * @param limit maximum number of launches.
+     * @return parsed launches, possibly fewer than requested.
+     * @throws Exception when the HTTP request fails or is rate limited.
+     */
     @Override
     public List<Launch> fetchUpcomingLaunches(int limit) throws Exception {
         String json = http.get(UrlUtil.withLimit(url, limit));
@@ -47,7 +65,13 @@ public class ProviderLaunchApiClient implements UpcomingLaunchClient {
         return providerName;
     }
 
-    /** Finds launch objects in the payload. */
+    /**
+     * Collects up to {@code limit} launch objects from any supported payload shape.
+     *
+     * @param json response body.
+     * @param limit maximum number of objects.
+     * @return launch JSON objects.
+     */
     private List<JSONObject> extractLaunchObjects(String json, int limit) {
         List<JSONObject> objects = new ArrayList<>();
         if (json == null || json.isBlank() || limit <= 0) {
@@ -82,7 +106,14 @@ public class ProviderLaunchApiClient implements UpcomingLaunchClient {
         return objects;
     }
 
-    /** Turns one JSON object into a launch. */
+    /**
+     * Normalises one launch object. Dates fall back from {@code date_utc} to {@code window_start}
+     * to {@code net}; details from {@code mission.description} to {@code details} to
+     * {@code description}.
+     *
+     * @param objectJson launch JSON object.
+     * @return launch, or {@code null} when id, name or date is missing.
+     */
     private Launch parseLaunchObject(JSONObject objectJson) {
         String id = objectJson.optString("id", null);
         String name = objectJson.optString("name", null);
@@ -107,7 +138,12 @@ public class ProviderLaunchApiClient implements UpcomingLaunchClient {
         return new Launch(id, name, dateUtc, flightNumber, sanitizeDetails(details));
     }
 
-    /** Gets nested mission details if they exist. */
+    /**
+     * Reads {@code mission.description} when the payload has a nested mission object.
+     *
+     * @param objectJson launch JSON object.
+     * @return mission description or {@code null}.
+     */
     private String extractMissionDescription(JSONObject objectJson) {
         JSONObject mission = objectJson.optJSONObject("mission");
         if (mission == null) {
@@ -116,7 +152,12 @@ public class ProviderLaunchApiClient implements UpcomingLaunchClient {
         return mission.optString("description", null);
     }
 
-    /** Picks the first usable value. */
+    /**
+     * Returns the first value that is neither null nor blank.
+     *
+     * @param values candidates in priority order.
+     * @return first usable value or {@code null}.
+     */
     private String firstNonBlank(String... values) {
         for (String value : values) {
             if (value != null && !value.isBlank()) {
@@ -126,7 +167,14 @@ public class ProviderLaunchApiClient implements UpcomingLaunchClient {
         return null;
     }
 
-    /** Cleans up mission details a bit. */
+    /**
+     * Makes free-text details safe for a plain terminal: turns literal backslash escapes (\n, \t) into real characters,
+     * replaces mojibake ({@code ?}, U+FFFD) and typographic characters with ASCII, collapses
+     * repeated spaces and blank lines and trims every line.
+     *
+     * @param details raw details text.
+     * @return cleaned details text.
+     */
     private String sanitizeDetails(String details) {
         if (details == null || details.isBlank()) {
             return details;

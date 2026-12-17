@@ -13,6 +13,12 @@ import com.cosmochain.support.RateLimitException;
 import com.cosmochain.support.RealHttpGateway;
 import com.cosmochain.support.UpcomingLaunchClient;
 
+/**
+ * Interactive CLI for the CosmoChain launch monitor.
+ *
+ * <p>Provider endpoints can be overridden with the environment variables {@code SPACEX_NEXT_URL}
+ * and {@code NASA_NEXT_URL}; otherwise the public Launch Library 2 endpoints are used.
+ */
 public class App {
     private static final String DEFAULT_SPACEX_URL =
         "https://ll.thespacedevs.com/2.2.0/launch/upcoming/?lsp__name=SpaceX&limit=3&ordering=net&format=json";
@@ -22,7 +28,12 @@ public class App {
     private final List<UpcomingLaunchClient> providers;
     private final LaunchUpdateService launchService;
 
-    /** Sets up the app pieces. */
+    /**
+     * Wires the real HTTP gateway, console notifier and in-memory repository together.
+     *
+     * @param spacexUrl SpaceX upcoming-launches endpoint.
+     * @param nasaUrl NASA upcoming-launches endpoint.
+     */
     private App(String spacexUrl, String nasaUrl) {
         HttpGateway http = new RealHttpGateway();
         Notifier notifier = new ConsoleNotifier();
@@ -43,7 +54,9 @@ public class App {
         start();
     }
 
-    /** Starts things. */
+    /**
+     * Resolves the provider endpoints from the environment and runs the menu on standard input.
+     */
     public static void start() {
         System.out.println("CosmoChain Notification Service");
         if (RealHttpGateway.isInsecureSslEnabled()) {
@@ -51,7 +64,7 @@ public class App {
         }
 
         String spacexUrl = System.getenv().getOrDefault("SPACEX_NEXT_URL", DEFAULT_SPACEX_URL);
-        String nasaUrl = DEFAULT_NASA_URL;
+        String nasaUrl = System.getenv().getOrDefault("NASA_NEXT_URL", DEFAULT_NASA_URL);
 
         App app = new App(spacexUrl, nasaUrl);
         try (Scanner scanner = new Scanner(System.in)) {
@@ -59,7 +72,11 @@ public class App {
         }
     }
 
-    /** Runs the menu. */
+    /**
+     * Shows the menu until the user picks "Exit" or input ends.
+     *
+     * @param scanner source of menu choices.
+     */
     private void run(Scanner scanner) {
         while (true) {
             System.out.println("\nMenu:");
@@ -68,7 +85,12 @@ public class App {
             System.out.println("3) Exit");
             System.out.print("Select option: ");
 
-            String input = scanner.nextLine();
+            if (!scanner.hasNextLine()) {
+                System.out.println();
+                System.out.println("Input closed. Goodbye.");
+                return;
+            }
+            String input = scanner.nextLine().trim();
             switch (input) {
                 case "1":
                     forEachProvider(client -> printUpcomingLaunches(client, 3));
@@ -86,7 +108,12 @@ public class App {
         }
     }
 
-    /** Gets launches and prints them. */
+    /**
+     * Fetches and prints the next launches of one provider; errors are printed, not thrown.
+     *
+     * @param client provider client.
+     * @param count number of launches to show.
+     */
     private void printUpcomingLaunches(UpcomingLaunchClient client, int count) {
         System.out.printf("%s - Next %d Upcoming Launches%n", client.getProviderName(), count);
         try {
@@ -116,7 +143,11 @@ public class App {
         }
     }
 
-    /** Runs something for each provider. */
+    /**
+     * Runs an action for every provider, separated by a blank line.
+     *
+     * @param action action to run per provider.
+     */
     private void forEachProvider(ProviderAction action) {
         for (int i = 0; i < providers.size(); i++) {
             action.run(providers.get(i));
@@ -128,7 +159,11 @@ public class App {
 
     @FunctionalInterface
     private interface ProviderAction {
-        /** Does provider work. */
+        /**
+         * Performs the action for one provider.
+         *
+         * @param client provider client.
+         */
         void run(UpcomingLaunchClient client);
     }
 }
