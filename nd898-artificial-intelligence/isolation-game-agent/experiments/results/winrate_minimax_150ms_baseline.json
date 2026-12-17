@@ -1,0 +1,12 @@
+{
+  "baseline": {
+    "opponent": "MINIMAX",
+    "wins": 185,
+    "games": 200,
+    "win_rate": 0.925,
+    "rounds": 50,
+    "time_limit_ms": 150,
+    "fair_matches": true,
+    "wall_seconds": 783
+  }
+}

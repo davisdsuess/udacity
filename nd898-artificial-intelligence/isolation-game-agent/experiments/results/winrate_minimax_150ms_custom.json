@@ -1,0 +1,12 @@
+{
+  "custom": {
+    "opponent": "MINIMAX",
+    "wins": 193,
+    "games": 200,
+    "win_rate": 0.965,
+    "rounds": 50,
+    "time_limit_ms": 150,
+    "fair_matches": true,
+    "wall_seconds": 807
+  }
+}

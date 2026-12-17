@@ -1,0 +1,2 @@
+baseline {'games': 20, 'moves': 632, 'mean': 15.73, 'median': 10.0, 'min': 6, 'max': 53, 'time_limit_ms': 150}
+custom {'games': 20, 'moves': 629, 'mean': 14.27, 'median': 8, 'min': 4, 'max': 57, 'time_limit_ms': 150}
