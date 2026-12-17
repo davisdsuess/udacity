@@ -1,0 +1,20 @@
+
+Solving Air Cargo Problem 3 using uniform_cost_search...
+
+# Actions   Expansions   Goal Tests   New Nodes
+    88        18510       18512       161936  
+
+Plan length: 12  Time elapsed in seconds: 4.656090167
+Load(C2, P2, JFK)
+Fly(P2, JFK, ATL)
+Load(C3, P2, ATL)
+Fly(P2, ATL, ORD)
+Load(C4, P2, ORD)
+Fly(P2, ORD, SFO)
+Load(C1, P2, SFO)
+Unload(C4, P2, SFO)
+Unload(C2, P2, SFO)
+Fly(P2, SFO, JFK)
+Unload(C3, P2, JFK)
+Unload(C1, P2, JFK)
+

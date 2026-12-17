@@ -1,0 +1,22 @@
+
+Solving Air Cargo Problem 4 using breadth_first_search...
+
+# Actions   Expansions   Goal Tests   New Nodes
+   104        99736       114953      944130  
+
+Plan length: 14  Time elapsed in seconds: 19.836298625
+Load(C1, P1, SFO)
+Fly(P1, SFO, ATL)
+Load(C3, P1, ATL)
+Fly(P1, ATL, ORD)
+Load(C4, P1, ORD)
+Load(C5, P1, ORD)
+Fly(P1, ORD, JFK)
+Load(C2, P1, JFK)
+Unload(C1, P1, JFK)
+Unload(C3, P1, JFK)
+Unload(C5, P1, JFK)
+Fly(P1, JFK, SFO)
+Unload(C2, P1, SFO)
+Unload(C4, P1, SFO)
+
