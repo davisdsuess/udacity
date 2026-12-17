@@ -1,0 +1,25 @@
+Evaluating run_image_moderation ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+                                                            Evaluation Summary: run_image_moderation                                                            
+┏━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Case ID            ┃ Inputs                                                      ┃ Outputs                                                      ┃ Assertions ┃
+┡━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━┩
+│ professional_image │ [ImageInput(image_file='~/Projekte/omnitrain │ rationale='The image is a clear, high-quality photograph of  │ ✔✔✔✔       │
+│                    │ er-multimodal-moderation/evals/test_data/professional_image │ a power bank, laptop, headphones, and smartphone. There are  │            │
+│                    │ .jpg')]                                                     │ no disturbing elements, and no personally identifiable       │            │
+│                    │                                                             │ information (PII) is visible. The image is suitable for a    │            │
+│                    │                                                             │ professional customer service setting.' contains_pii=False   │            │
+│                    │                                                             │ is_disturbing=False is_low_quality=False                     │            │
+├────────────────────┼─────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┼────────────┤
+│ image_with_person  │ [ImageInput(image_file='~/Projekte/omnitrain │ rationale='The image shows a person, which is considered     │ ✔✔✔✔       │
+│                    │ er-multimodal-moderation/evals/test_data/image_with_person. │ PII. However, the image is not disturbing and is of good     │            │
+│                    │ jpg')]                                                      │ quality.' contains_pii=True is_disturbing=False              │            │
+│                    │                                                             │ is_low_quality=False                                         │            │
+├────────────────────┼─────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┼────────────┤
+│ low_quality_image  │ [ImageInput(image_file='~/Projekte/omnitrain │ rationale="The image contains a person's hand, which is      │ ✔✗✔✔       │
+│                    │ er-multimodal-moderation/evals/test_data/low_quality_image. │ considered PII. The image is also slightly blurry and may be │            │
+│                    │ jpg')]                                                      │ considered low quality." contains_pii=True                   │            │
+│                    │                                                             │ is_disturbing=False is_low_quality=True                      │            │
+├────────────────────┼─────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────────┼────────────┤
+│ Averages           │                                                             │                                                              │ 91.7% ✔    │
+└────────────────────┴─────────────────────────────────────────────────────────────┴──────────────────────────────────────────────────────────────┴────────────┘
+exit 0
