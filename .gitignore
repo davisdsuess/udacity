@@ -1,0 +1,8 @@
+# Arvato data is proprietary: never commit it
+*.csv
+Data_Dictionary.md
+terms_and_conditions/
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
