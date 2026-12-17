@@ -5,6 +5,8 @@ Brown corpus with the 12-tag universal tagset, built with Pomegranate. The first
 commit of this repo is the unchanged Udacity starter; `readme.md` is Udacity's
 original project readme.
 
+The same project, with an identical notebook and identical accuracy thresholds, is Project 1 ("Part of Speech Tagging") of the Udacity **Natural Language Processing** Nanodegree (nd892), whose starter is [udacity/Project-Part-of-Speech-Tagging](https://github.com/udacity/Project-Part-of-Speech-Tagging). This repository covers both programs.
+
 ## Results (from the executed notebook)
 
 | Tagger | Training accuracy | Test accuracy | Rubric threshold (train / test) |
