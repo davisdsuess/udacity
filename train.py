@@ -83,6 +83,8 @@ def main():
     p.add_argument("--critic", default="checkpoint_critic.pth")
     p.add_argument("--scores", default="scores.csv")
     p.add_argument("--keep-training", action="store_true")
+    p.add_argument("--set", default="{}", metavar="JSON",
+                   help='override agent hyperparameters, e.g. \'{"lr_actor": 1e-3, "noise_sigma": 0.1}\'')
     p.add_argument("--watch", action="store_true", help="load --actor and play 1 episode at normal speed")
     p.add_argument("--evaluate", type=int, default=0, metavar="N",
                    help="load --actor and report the greedy mean score over N episodes")
@@ -100,7 +102,7 @@ def main():
     state_size = env_info.vector_observations.shape[1]
     action_size = brain.vector_action_space_size
     print(f"arms {num_agents}, state {state_size}, action {action_size}")
-    agent = Agent(state_size, action_size, num_agents=num_agents, seed=args.seed)
+    agent = Agent(state_size, action_size, num_agents=num_agents, seed=args.seed, **json.loads(args.set))
     try:
         if args.watch or args.evaluate:
             agent.actor_local.load_state_dict(torch.load(args.actor, map_location="cpu"))

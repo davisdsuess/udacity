@@ -27,7 +27,9 @@ def test_ou_noise_is_mean_reverting():
 
 def test_learns_fake_task(tmp_path):
     env = FakeReacherEnv(num_agents=4, seed=0)
-    agent = Agent(33, 4, num_agents=4, seed=0, learn_every=2, learn_updates=2, batch_size=64)
+    # small, fast settings for the stand-in task (the Reacher defaults learn too slowly for a unit test)
+    agent = Agent(33, 4, num_agents=4, seed=0, learn_every=2, learn_updates=2, batch_size=64,
+                  lr_actor=1e-4, lr_critic=1e-3, noise_sigma=0.2, actor_units=(256, 128), critic_units=(256, 128))
     random_score = np.mean(run_greedy(env, Agent(33, 4, num_agents=4, seed=1), "ReacherBrain", 3))
     scores, _ = ddpg(env, agent, "ReacherBrain", n_episodes=60, max_t=50,
                      actor_path=str(tmp_path / "a.pth"), critic_path=str(tmp_path / "c.pth"))

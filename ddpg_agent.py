@@ -20,16 +20,16 @@ DEFAULTS = dict(
     batch_size=128,
     gamma=0.99,
     tau=1e-3,
-    lr_actor=1e-4,
-    lr_critic=1e-3,
+    lr_actor=2e-4,
+    lr_critic=2e-4,
     weight_decay=0.0,
     learn_every=20,     # environment steps between learning phases
     learn_updates=10,   # gradient updates per learning phase
-    noise_sigma=0.2,    # Ornstein-Uhlenbeck σ
+    noise_sigma=0.1,    # Ornstein-Uhlenbeck σ
     noise_theta=0.15,   # Ornstein-Uhlenbeck θ
     grad_clip=1.0,      # max-norm clipping of the critic gradient
-    actor_units=(256, 128),
-    critic_units=(256, 128),
+    actor_units=(400, 300),
+    critic_units=(400, 300),
 )
 
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")

@@ -1,88 +1,89 @@
-[//]: # (Image References)
+# Reacher Continuous Control with DDPG
 
-[image1]: https://user-images.githubusercontent.com/10624937/43851024-320ba930-9aff-11e8-8493-ee547c6af349.gif "Trained Agent"
-[image2]: https://user-images.githubusercontent.com/10624937/43851646-d899bf20-9b00-11e8-858c-29b5c2c94ccc.png "Crawler"
+Project 2 of the Udacity Deep Reinforcement Learning Nanodegree: twenty double-jointed
+robot arms learn to keep their hands inside moving target spheres (Unity ML-Agents Reacher).
 
+**Result:** solved in **60 episodes** (100-episode average +30.15 at episode 160); the saved actor
+scores +35.76 on average over 100 evaluation episodes without exploration noise. Details in [Report.md](Report.md).
 
-# Project 2: Continuous Control
+![Scores](scores.png)
 
-### Introduction
+## The environment
 
-For this project, you will work with the [Reacher](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Learning-Environment-Examples.md#reacher) environment.
+| | |
+|---|---|
+| **Version** | version 2: **20 identical arms** acting in parallel |
+| **Reward** | +0.1 for each step in which an arm's hand is inside its target sphere |
+| **State** | 33 continuous values per arm: position, rotation, velocity and angular velocity of the two arm segments, plus the target position |
+| **Actions** | 4 continuous values per arm in [−1, 1]: the torques applied to the two joints |
+| **Episode** | 1,000 steps |
+| **Solved** | the episode score (the mean of the 20 arms' returns), averaged over **100 consecutive episodes, is at least +30** |
 
-![Trained Agent][image1]
+The environment is the Udacity build of Unity ML-Agents 0.4 ("ReacherBrain").
 
-In this environment, a double-jointed arm can move to target locations. A reward of +0.1 is provided for each step that the agent's hand is in the goal location. Thus, the goal of your agent is to maintain its position at the target location for as many time steps as possible.
+## Getting started
 
-The observation space consists of 33 variables corresponding to position, rotation, velocity, and angular velocities of the arm. Each action is a vector with four numbers, corresponding to torque applicable to two joints. Every entry in the action vector should be a number between -1 and 1.
+1. **Python 3.10** and the dependencies:
 
-### Distributed Training
+   ```bash
+   python3.10 -m venv .venv && source .venv/bin/activate
+   pip install -r requirements.txt
+   pip install --no-deps ./python      # Udacity's unityagents 0.4 package (bundled)
+   ```
 
-For this project, we will provide you with two separate versions of the Unity environment:
-- The first version contains a single agent.
-- The second version contains 20 identical agents, each with its own copy of the environment.  
+   `unityagents` is installed without its pinned 2018 dependencies (TensorFlow 1.7,
+   protobuf 3.5); it only needs `protobuf<4`, `grpcio`, `numpy` and `Pillow`, which
+   `requirements.txt` provides.
 
-The second version is useful for algorithms like [PPO](https://arxiv.org/pdf/1707.06347.pdf), [A3C](https://arxiv.org/pdf/1602.01783.pdf), and [D4PG](https://openreview.net/pdf?id=SyZipzbCb) that use multiple (non-interacting, parallel) copies of the same agent to distribute the task of gathering experience.  
+2. **Download the environment** for your operating system and unzip it into `envs/`:
 
-### Solving the Environment
+   (version 2, 20 arms)
 
-Note that your project submission need only solve one of the two versions of the environment. 
+   - Linux: [Reacher_Linux.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher_Linux.zip)
+     (headless: [Reacher_Linux_NoVis.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher_Linux_NoVis.zip))
+   - macOS (Intel): [Reacher.app.zip](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher.app.zip)
+   - Windows: [32-bit](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher_Windows_x86.zip),
+     [64-bit](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher_Windows_x86_64.zip)
 
-#### Option 1: Solve the First Version
+## Training and running the agent
 
-The task is episodic, and in order to solve the environment,  your agent must get an average score of +30 over 100 consecutive episodes.
+```bash
+python train.py --env envs/Reacher_Linux_NoVis/Reacher.x86_64     # train until solved
+python train.py --env envs/Reacher.app --watch                      # watch the trained arms
+python train.py --env envs/Reacher_Linux_NoVis/Reacher.x86_64 --evaluate 100   # greedy score of the actor
+python plot_scores.py                                               # scores.csv -> scores.png
+```
 
-#### Option 2: Solve the Second Version
+Training stops when the 100-episode average reaches +30. It writes `checkpoint_actor.pth`
+and `checkpoint_critic.pth` (the weights at the best 100-episode average) and `scores.csv`.
+Useful flags: `--keep-training`, `--episodes`, `--seed`, and `--set '{"lr_actor": 1e-3}'` to override
+any hyperparameter of `ddpg_agent.DEFAULTS` (also needed with `--watch`/`--evaluate` if the network sizes differ).
 
-The barrier for solving the second version of the environment is slightly different, to take into account the presence of many agents.  In particular, your agents must get an average score of +30 (over 100 consecutive episodes, and over all agents).  Specifically,
-- After each episode, we add up the rewards that each agent received (without discounting), to get a score for each agent.  This yields 20 (potentially different) scores.  We then take the average of these 20 scores. 
-- This yields an **average score** for each episode (where the average is over all 20 agents).
+### Apple Silicon (what was used for the results here)
 
-The environment is considered solved, when the average (over 100 episodes) of those average scores is at least +30. 
+The Unity 2017 builds are x86_64-only, and their Mono runtime crashes under Rosetta. The
+`docker/` folder holds a sandbox image in which Python runs natively while the headless
+Linux build runs under `qemu-user`, plus a tiny `LD_PRELOAD` shim (`docker/map32.c`) that
+emulates `MAP_32BIT`, which Mono's JIT needs and qemu ignores:
 
-### Getting Started
+```bash
+docker build -f docker/Dockerfile -t drlnd:qemu .
+docker run --rm --network none -v "$PWD":/work drlnd:qemu \
+    python train.py --env docker/qemu/Reacher          # needs envs/Reacher_Linux_NoVis/
+```
 
-1. Download the environment from one of the links below.  You need only select the environment that matches your operating system:
+## Repository layout
 
-    - **_Version 1: One (1) Agent_**
-        - Linux: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/one_agent/Reacher_Linux.zip)
-        - Mac OSX: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/one_agent/Reacher.app.zip)
-        - Windows (32-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/one_agent/Reacher_Windows_x86.zip)
-        - Windows (64-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/one_agent/Reacher_Windows_x86_64.zip)
-
-    - **_Version 2: Twenty (20) Agents_**
-        - Linux: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher_Linux.zip)
-        - Mac OSX: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher.app.zip)
-        - Windows (32-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher_Windows_x86.zip)
-        - Windows (64-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher_Windows_x86_64.zip)
-    
-    (_For Windows users_) Check out [this link](https://support.microsoft.com/en-us/help/827218/how-to-determine-whether-a-computer-is-running-a-32-bit-version-or-64) if you need help with determining if your computer is running a 32-bit version or 64-bit version of the Windows operating system.
-
-    (_For AWS_) If you'd like to train the agent on AWS (and have not [enabled a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md)), then please use [this link](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/one_agent/Reacher_Linux_NoVis.zip) (version 1) or [this link](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Reacher/Reacher_Linux_NoVis.zip) (version 2) to obtain the "headless" version of the environment.  You will **not** be able to watch the agent without enabling a virtual screen, but you will be able to train the agent.  (_To watch the agent, you should follow the instructions to [enable a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md), and then download the environment for the **Linux** operating system above._)
-
-2. Place the file in the DRLND GitHub repository, in the `p2_continuous-control/` folder, and unzip (or decompress) the file. 
-
-### Instructions
-
-Follow the instructions in `Continuous_Control.ipynb` to get started with training your own agent!  
-
-### (Optional) Challenge: Crawler Environment
-
-After you have successfully completed the project, you might like to solve the more difficult **Crawler** environment.
-
-![Crawler][image2]
-
-In this continuous control environment, the goal is to teach a creature with four legs to walk forward without falling.  
-
-You can read more about this environment in the ML-Agents GitHub [here](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Learning-Environment-Examples.md#crawler).  To solve this harder task, you'll need to download a new Unity environment.  (**Note**: Udacity students should not submit a project with this new environment.)
-
-You need only select the environment that matches your operating system:
-- Linux: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Crawler/Crawler_Linux.zip)
-- Mac OSX: [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Crawler/Crawler.app.zip)
-- Windows (32-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Crawler/Crawler_Windows_x86.zip)
-- Windows (64-bit): [click here](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Crawler/Crawler_Windows_x86_64.zip)
-
-Then, place the file in the `p2_continuous-control/` folder in the DRLND GitHub repository, and unzip (or decompress) the file.  Next, open `Crawler.ipynb` and follow the instructions to learn how to use the Python API to control the agent.
-
-(_For AWS_) If you'd like to train the agent on AWS (and have not [enabled a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md)), then please use [this link](https://s3-us-west-1.amazonaws.com/udacity-drlnd/P2/Crawler/Crawler_Linux_NoVis.zip) to obtain the "headless" version of the environment.  You will **not** be able to watch the agent without enabling a virtual screen, but you will be able to train the agent.  (_To watch the agent, you should follow the instructions to [enable a virtual screen](https://github.com/Unity-Technologies/ml-agents/blob/master/docs/Training-on-Amazon-Web-Service.md), and then download the environment for the **Linux** operating system above._)
-
+| File | Content |
+|---|---|
+| `train.py` | training loop, evaluation and watch mode (command line) |
+| `ddpg_agent.py` | DDPG agent: shared replay buffer, Ornstein-Uhlenbeck noise, soft target updates |
+| `model.py` | actor and critic networks |
+| `checkpoint_actor.pth`, `checkpoint_critic.pth` | weights of the trained agent |
+| `scores.csv`, `scores.png` | scores per episode of the training run in the report |
+| `train.log` | console log of that run |
+| `runs/` | logs and scores of the hyperparameter comparison in the report (run b is the reported one) |
+| `Report.md` | algorithm, hyperparameters, results and ideas for future work |
+| `tests/` | unit tests on a stand-in environment (`python -m pytest tests`) |
+| `Continuous_Control.ipynb`, `Crawler.ipynb`, `python/` | unchanged Udacity starter files |
+| `docker/` | Apple Silicon sandbox (see above) |
