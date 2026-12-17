@@ -1,0 +1,1 @@
+*/10 * * * * cd /Users/davidsuss/Projekte/dynamic-risk-assessment-system && /Users/davidsuss/Projekte/dynamic-risk-assessment-system/.venv/bin/python fullprocess.py >> /Users/davidsuss/Projekte/dynamic-risk-assessment-system/fullprocess.log 2>&1
