@@ -1,0 +1,27 @@
+Found path: /work/envs/Reacher_Linux_NoVis/Reacher.x86_64
+Mono path[0] = '/work/envs/Reacher_Linux_NoVis/Reacher_Data/Managed'
+Mono config path = '/work/envs/Reacher_Linux_NoVis/Reacher_Data/MonoBleedingEdge/etc'
+Preloaded 'libgrpc_csharp_ext.x64.so'
+Unable to preload the following plugins:
+	libgrpc_csharp_ext.x86.so
+PlayerPrefs - Creating folder: /root/.config/unity3d/Unity Technologies
+PlayerPrefs - Creating folder: /root/.config/unity3d/Unity Technologies/Unity Environment
+Logging to /root/.config/unity3d/Unity Technologies/Unity Environment/Player.log
+'Academy' started successfully!
+Unity Academy name: Academy
+        Number of Brains: 1
+        Number of External Brains : 1
+        Lesson number : 0
+        Reset Parameters :
+		goal_size -> 5.0
+		goal_speed -> 1.0
+Unity brain name: ReacherBrain
+        Number of Visual Observations (per agent): 0
+        Vector Observation space type: continuous
+        Vector Observation space size (per agent): 33
+        Number of stacked Vector Observation: 1
+        Vector Action space type: continuous
+        Vector Action space size (per agent): 4
+        Vector Action descriptions: , , , 
+arms 20, state 33, action 4
+{"episodes": 100, "mean": 35.7550742008118, "min": 32.83299926612526, "max": 38.18149914657697}

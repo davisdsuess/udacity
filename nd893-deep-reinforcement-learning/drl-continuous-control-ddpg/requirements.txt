@@ -1,0 +1,8 @@
+# Python 3.10. unityagents itself is installed from ./python with --no-deps (see README).
+protobuf==3.20.3
+grpcio
+numpy<2
+pillow
+torch
+matplotlib
+pytest
