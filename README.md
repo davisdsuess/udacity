@@ -2,7 +2,7 @@
 
 All my Udacity project work in one place. Each nanodegree is a folder, each project a subfolder with its full commit history (imported with `git subtree`).
 
-Workflows under a project's `.github/` do not run here; CI badges in the project READMEs point to the original repos.
+Workflows under a project's `.github/` do not run here. The original single-project repos were deleted after the import, except [developer-pay-insights-2025](https://github.com/davisdsuess/developer-pay-insights-2025), which stays (archived) because it serves the project's blog post on GitHub Pages.
 
 | Folder | Program | Projects |
 | --- | --- | --- |

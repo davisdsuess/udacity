@@ -2,7 +2,7 @@
 
 - Project **Predict Customer Churn** of ML DevOps Engineer Nanodegree (Udacity)
 - **Repository platform:** GitHub
-- **Repository URL:** https://github.com/davisdsuess/customer-churn-clean-code
+- **Repository URL:** https://github.com/davisdsuess/udacity/tree/main/nd0821-ml-devops-engineer/customer-churn-clean-code
 
 ---
 

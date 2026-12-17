@@ -1,7 +1,5 @@
 # Harness Engineering with Claude
 
-[![capstone (offline)](https://github.com/davisdsuess/harness-engineering-with-claude/actions/workflows/ci.yml/badge.svg)](https://github.com/davisdsuess/harness-engineering-with-claude/actions/workflows/ci.yml)
-
 This repo holds my capstone for **Udacity's _Harness Engineering with Claude and Claude Code_** (course `cd15315`, part of the *AI Engineering with Claude* Nanodegree).
 
 The course gives you four finished reference systems. Each one shows a different layer of the engineering that sits *around* a Claude model. The capstone asks you to **build, run and verify all four, capture what they produce, and defend their design** in a reflection brief, with every answer citing your own run artifacts.
@@ -9,8 +7,8 @@ The course gives you four finished reference systems. Each one shows a different
 This repo turns that into one reproducible pipeline:
 
 ```bash
-git clone --recurse-submodules https://github.com/davisdsuess/harness-engineering-with-claude.git
-cd harness-engineering-with-claude
+git clone --recurse-submodules https://github.com/davisdsuess/udacity.git
+cd udacity/nd7426-ai-engineering-with-claude/harness-engineering-with-claude
 make offline            # everything that needs no API key
 cp .env.example .env    # add ANTHROPIC_API_KEY
 make run brief          # systems 1+2 against the API, render the brief
@@ -246,8 +244,8 @@ Design decisions:
 
 ```bash
 # 0. clone (with the course repo as submodule)
-git clone --recurse-submodules https://github.com/davisdsuess/harness-engineering-with-claude.git
-cd harness-engineering-with-claude
+git clone --recurse-submodules https://github.com/davisdsuess/udacity.git
+cd udacity/nd7426-ai-engineering-with-claude/harness-engineering-with-claude
 
 # 1. environments + tests  (Task 1)
 make setup

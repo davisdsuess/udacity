@@ -59,8 +59,8 @@ upstream/                the course repository as a git submodule, pinned, never
 ## Reproduce
 
 ```bash
-git clone --recurse-submodules https://github.com/davisdsuess/evaluation-observability-capstone.git
-cd evaluation-observability-capstone
+git clone --recurse-submodules https://github.com/davisdsuess/udacity.git
+cd udacity/nd7426-ai-engineering-with-claude/evaluation-observability-capstone
 ./scripts/setup.sh                 # copies the 3 final-exercise solutions into work/, one venv each
 cp .env.example .env               # optional: add a Vocareum key for the live parts
 ./scripts/capture.sh               # regenerates every artifact in 01-/02-/03- and environment.txt

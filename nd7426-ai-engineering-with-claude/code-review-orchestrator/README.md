@@ -143,8 +143,8 @@ have hidden them.
 Requirements: Node 18+ (tested with Node 24), npm, network access to GitHub and to the Claude API.
 
 ```bash
-git clone https://github.com/davisdsuess/code-review-orchestrator.git
-cd code-review-orchestrator
+git clone https://github.com/davisdsuess/udacity.git
+cd udacity/nd7426-ai-engineering-with-claude/code-review-orchestrator
 npm install
 cp .env.example .env     # then edit .env
 ```

@@ -1,6 +1,6 @@
 # Census Income Prediction API (FastAPI)
 
-**GitHub repository:** https://github.com/davisdsuess/census-income-fastapi
+**GitHub repository:** https://github.com/davisdsuess/udacity/tree/main/cicd-course-collection/census-income-fastapi
 
 Udacity project *Deploying a Machine Learning Model with FastAPI* (cd12902). A gradient-boosting classifier predicts whether income exceeds 50K from 1994 US Census data. It is evaluated on data slices, documented in a model card and served by a FastAPI REST API. GitHub Actions runs flake8 and pytest on every push.
 

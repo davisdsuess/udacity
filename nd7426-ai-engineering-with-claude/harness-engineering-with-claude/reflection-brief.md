@@ -3,7 +3,7 @@
 **Name:** David Süß
 **Date:** 2026-12-08
 
-Every answer cites at least one artifact from my own runs. Artifact paths such as `system1/run/summary.md` are relative to [`evidence/`](evidence/) in this repository (https://github.com/davisdsuess/harness-engineering-with-claude), and every number below is also listed in [`evidence/METRICS.md`](evidence/METRICS.md).
+Every answer cites at least one artifact from my own runs. Artifact paths such as `system1/run/summary.md` are relative to [`evidence/`](evidence/) in this repository (https://github.com/davisdsuess/udacity/tree/main/nd7426-ai-engineering-with-claude/harness-engineering-with-claude), and every number below is also listed in [`evidence/METRICS.md`](evidence/METRICS.md).
 
 **Environment**
 
