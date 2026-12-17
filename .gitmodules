@@ -1,0 +1,6 @@
+[submodule "harness-upstream"]
+	path = nd7426-ai-engineering-with-claude/harness-engineering-with-claude/upstream
+	url = https://github.com/udacity/cd15315-Claude-AI-Engineer-Harness-Engineering.git
+[submodule "evaluation-upstream"]
+	path = nd7426-ai-engineering-with-claude/evaluation-observability-capstone/upstream
+	url = https://github.com/udacity/cd15552-Claude-AI-Engineer-Evaluation-and-Observability.git
