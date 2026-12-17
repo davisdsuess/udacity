@@ -1,0 +1,45 @@
+Found path: /work/envs/Tennis_Linux_NoVis/Tennis.x86_64
+Mono path[0] = '/work/envs/Tennis_Linux_NoVis/Tennis_Data/Managed'
+Mono config path = '/work/envs/Tennis_Linux_NoVis/Tennis_Data/MonoBleedingEdge/etc'
+Preloaded 'libgrpc_csharp_ext.x64.so'
+Unable to preload the following plugins:
+	libgrpc_csharp_ext.x86.so
+PlayerPrefs - Creating folder: /root/.config/unity3d/Unity Technologies
+PlayerPrefs - Creating folder: /root/.config/unity3d/Unity Technologies/Unity Environment
+Logging to /root/.config/unity3d/Unity Technologies/Unity Environment/Player.log
+'Academy' started successfully!
+Unity Academy name: Academy
+        Number of Brains: 1
+        Number of External Brains : 1
+        Lesson number : 0
+        Reset Parameters :
+		
+Unity brain name: TennisBrain
+        Number of Visual Observations (per agent): 0
+        Vector Observation space type: continuous
+        Vector Observation space size (per agent): 8
+        Number of stacked Vector Observation: 3
+        Vector Action space type: continuous
+        Vector Action space size (per agent): 2
+        Vector Action descriptions: , 
+players 2, state 24, action 2
+hyperparameters: {"buffer_size": 1000000, "batch_size": 256, "gamma": 0.99, "tau": 0.002, "lr_actor": 0.0001, "lr_critic": 0.001, "weight_decay": 0.0, "learn_every": 1, "learn_updates": 1, "noise_sigma": 0.2, "noise_theta": 0.15, "noise_start": 1.0, "noise_decay": 0.995, "noise_min": 0.05, "grad_clip": 1.0, "actor_units": [256, 128], "critic_units": [256, 128]}
+Episode 50	avg100 0.004	last 0.00	noise 0.778	(45s)
+Episode 100	avg100 0.007	last 0.00	noise 0.606	(94s)
+Episode 150	avg100 0.005	last 0.00	noise 0.471	(143s)
+Episode 200	avg100 0.000	last 0.00	noise 0.367	(187s)
+Episode 250	avg100 0.012	last 0.09	noise 0.286	(236s)
+Episode 300	avg100 0.015	last 0.00	noise 0.222	(292s)
+Episode 350	avg100 0.008	last 0.00	noise 0.173	(361s)
+Episode 400	avg100 0.019	last 0.10	noise 0.135	(445s)
+Episode 450	avg100 0.030	last 0.10	noise 0.105	(512s)
+Episode 500	avg100 0.025	last 0.10	noise 0.082	(560s)
+Episode 550	avg100 0.055	last 0.10	noise 0.063	(667s)
+Episode 600	avg100 0.072	last 0.10	noise 0.050	(766s)
+Episode 650	avg100 0.106	last 0.10	noise 0.050	(929s)
+Episode 700	avg100 0.206	last 0.20	noise 0.050	(1192s)
+Episode 750	avg100 0.260	last 0.70	noise 0.050	(1467s)
+Episode 800	avg100 0.356	last 0.10	noise 0.050	(1986s)
+Episode 850	avg100 0.451	last 0.10	noise 0.050	(2571s)
+Environment solved in 767 episodes (episode 867, average score 0.510)
+{"episodes_run": 867, "solved_at_episode": 867, "episodes_to_solve": 767}
