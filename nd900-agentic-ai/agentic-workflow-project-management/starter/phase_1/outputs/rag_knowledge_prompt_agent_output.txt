@@ -1,0 +1,5 @@
+$ python rag_knowledge_prompt_agent.py
+# run at 2026-12-14T09:39:22Z, OPENAI_BASE_URL from .env (local Codex proxy)
+
+What is the podcast that Clara hosts about?
+Dear students,, Clara’s podcast, **Crosscurrents**, explores the intersection of science, culture, and ethics through interviews with researchers, engineers, artists, and activists.

@@ -1,0 +1,1451 @@
+$ python agentic_workflow.py
+# run at 2026-12-14T09:43:28Z, OPENAI_BASE_URL from .env (local Codex proxy)
+
+
+*** Workflow execution started ***
+
+Task to complete in this workflow, workflow prompt = Produce a complete project plan for the Email Router product, including user stories, product features, and engineering tasks.
+
+Defining workflow steps from the workflow prompt
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+
+The action planning agent returned 5 steps:
+  1. Review the Email Router product specification to identify the functionality it describes.
+  2. Write a user story for each distinct function, identifying the persona, the action they want to take, and the desired outcome.
+  3. Group related user stories into product features.
+  4. Define the engineering tasks needed to implement each user story.
+  5. Assemble the features, user stories, and engineering tasks into a development plan. Check that the plan covers all functionality in the specification and that every story has implementation tasks.
+
+====================================================================================================
+Executing step 1/5: Review the Email Router product specification to identify the functionality it describes.
+====================================================================================================
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/embeddings "HTTP/1.1 200 OK"
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/embeddings "HTTP/1.1 200 OK"
+[Router] similarity to Product Manager: 0.150
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/embeddings "HTTP/1.1 200 OK"
+[Router] similarity to Program Manager: 0.155
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/embeddings "HTTP/1.1 200 OK"
+[Router] similarity to Development Engineer: 0.151
+[Router] Best agent: Program Manager (score=0.155)
+
+--- Interaction 1 ---
+ Step 1: Worker agent generates a response to the prompt
+Prompt:
+Review the Email Router product specification to identify the functionality it describes.
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Worker Agent Response:
+Feature Name: Email Ingestion and Preprocessing
+Description: Captures incoming external email through the organization’s existing email infrastructure.
+Key Functionality: Connects to designated services through SMTP, IMAP, or REST APIs. Retrieves messages in real time and extracts the sender, recipient, subject, timestamp, and message content.
+User Benefit: Staff can process incoming messages as they arrive without manually collecting them from inboxes.
+
+Feature Name: Message Classification and Triage
+Description: Uses an LLM to determine each email’s intent, category, urgency, and required expertise.
+Key Functionality: Assigns a confidence score to each classification to guide automated responses, routing, and manual handling. Processes and classifies messages within five seconds of receipt.
+User Benefit: Urgent messages can receive timely attention, and staff spend less time sorting incoming email.
+
+Feature Name: Knowledge Base Retrieval and Improvement
+Description: Supplies approved organizational information for answering inquiries and incorporates new knowledge from resolved cases.
+Key Functionality: Uses a vector database to retrieve information relevant to the classified intent. Updates the knowledge base from resolved inquiries and uses feedback to support model improvement.
+User Benefit: Staff can provide more consistent answers and identify gaps in existing guidance.
+
+Feature Name: Response Generation and Approval
+Description: Drafts replies to routine inquiries using retrieval-augmented generation and approved organizational knowledge.
+Key Functionality: Lets staff review, edit, and approve generated replies before dispatch.
+User Benefit: Support representatives spend less time drafting repetitive replies while retaining control over what gets sent.
+
+Feature Name: Routing to Subject Matter Experts
+Description: Directs complex inquiries to the appropriate subject matter experts.
+Key Functionality: Applies predefined business rules to classification results and forwards messages with relevant metadata and prior correspondence.
+User Benefit: Experts receive relevant inquiries with the context they need, reducing handoffs and investigation time.
+
+Feature Name: Monitoring, Configuration, and Manual Overrides
+Description: Provides a web interface for overseeing email processing and managing system behavior.
+Key Functionality: Displays response times, routing accuracy, email traffic patterns, and workflow bottlenecks. Lets authorized users manage the knowledge base, routing rules, and system settings, and override automated actions.
+User Benefit: Administrators can spot delays, adjust workflows, and intervene when an inquiry requires human judgment.
+
+Feature Name: Security, Privacy, and Compliance
+Description: Protects email content and restricts access to system functions.
+Key Functionality: Uses AES-256 encryption for stored email and TLS 1.2 or higher for communication with external email services. Enforces role-based access and administrative multifactor authentication, and masks or anonymizes personally identifiable information when required. Supports compliance with GDPR, CCPA, and other applicable requirements.
+User Benefit: The organization can handle sensitive communications with access controls and safeguards throughout processing.
+
+Feature Name: Processing Capacity and Availability
+Description: Keeps email processing available during normal operations and periods of high volume.
+Key Functionality: Maintains 99.9% uptime and handles at least 10,000 emails per hour without performance degradation.
+User Benefit: Teams can handle spikes in incoming email without proportional increases in staffing.
+ Step 2: Evaluator agent judges the response
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluator Agent Evaluation:
+Yes. All eight features follow the required structure. Each has a clear name, a brief description of its purpose, specific functionality, and a user benefit tied to that functionality.
+ Step 3: Check if evaluation is positive
+✅ Final solution accepted.
+
+Result of step 1 (Program Manager):
+Feature Name: Email Ingestion and Preprocessing
+Description: Captures incoming external email through the organization’s existing email infrastructure.
+Key Functionality: Connects to designated services through SMTP, IMAP, or REST APIs. Retrieves messages in real time and extracts the sender, recipient, subject, timestamp, and message content.
+User Benefit: Staff can process incoming messages as they arrive without manually collecting them from inboxes.
+
+Feature Name: Message Classification and Triage
+Description: Uses an LLM to determine each email’s intent, category, urgency, and required expertise.
+Key Functionality: Assigns a confidence score to each classification to guide automated responses, routing, and manual handling. Processes and classifies messages within five seconds of receipt.
+User Benefit: Urgent messages can receive timely attention, and staff spend less time sorting incoming email.
+
+Feature Name: Knowledge Base Retrieval and Improvement
+Description: Supplies approved organizational information for answering inquiries and incorporates new knowledge from resolved cases.
+Key Functionality: Uses a vector database to retrieve information relevant to the classified intent. Updates the knowledge base from resolved inquiries and uses feedback to support model improvement.
+User Benefit: Staff can provide more consistent answers and identify gaps in existing guidance.
+
+Feature Name: Response Generation and Approval
+Description: Drafts replies to routine inquiries using retrieval-augmented generation and approved organizational knowledge.
+Key Functionality: Lets staff review, edit, and approve generated replies before dispatch.
+User Benefit: Support representatives spend less time drafting repetitive replies while retaining control over what gets sent.
+
+Feature Name: Routing to Subject Matter Experts
+Description: Directs complex inquiries to the appropriate subject matter experts.
+Key Functionality: Applies predefined business rules to classification results and forwards messages with relevant metadata and prior correspondence.
+User Benefit: Experts receive relevant inquiries with the context they need, reducing handoffs and investigation time.
+
+Feature Name: Monitoring, Configuration, and Manual Overrides
+Description: Provides a web interface for overseeing email processing and managing system behavior.
+Key Functionality: Displays response times, routing accuracy, email traffic patterns, and workflow bottlenecks. Lets authorized users manage the knowledge base, routing rules, and system settings, and override automated actions.
+User Benefit: Administrators can spot delays, adjust workflows, and intervene when an inquiry requires human judgment.
+
+Feature Name: Security, Privacy, and Compliance
+Description: Protects email content and restricts access to system functions.
+Key Functionality: Uses AES-256 encryption for stored email and TLS 1.2 or higher for communication with external email services. Enforces role-based access and administrative multifactor authentication, and masks or anonymizes personally identifiable information when required. Supports compliance with GDPR, CCPA, and other applicable requirements.
+User Benefit: The organization can handle sensitive communications with access controls and safeguards throughout processing.
+
+Feature Name: Processing Capacity and Availability
+Description: Keeps email processing available during normal operations and periods of high volume.
+Key Functionality: Maintains 99.9% uptime and handles at least 10,000 emails per hour without performance degradation.
+User Benefit: Teams can handle spikes in incoming email without proportional increases in staffing.
+
+====================================================================================================
+Executing step 2/5: Write a user story for each distinct function, identifying the persona, the action they want to take, and the desired outcome.
+====================================================================================================
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/embeddings "HTTP/1.1 200 OK"
+[Router] similarity to Product Manager: 0.617
+[Router] similarity to Program Manager: 0.524
+[Router] similarity to Development Engineer: 0.568
+[Router] Best agent: Product Manager (score=0.617)
+
+--- Interaction 1 ---
+ Step 1: Worker agent generates a response to the prompt
+Prompt:
+Write a user story for each distinct function, identifying the persona, the action they want to take, and the desired outcome.
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Worker Agent Response:
+### Email ingestion and classification
+
+- As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.
+- As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.
+- As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.
+- As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.
+
+### Knowledge retrieval and responses
+
+- As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.
+- As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.
+- As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.
+- As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.
+- As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.
+
+### Routing and manual intervention
+
+- As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.
+- As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.
+- As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.
+- As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.
+
+### Monitoring and improvement
+
+- As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.
+- As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.
+- As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.
+- As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.
+
+### Security and privacy
+
+- As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.
+- As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.
+- As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.
+ Step 2: Evaluator agent judges the response
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluator Agent Evaluation:
+Yes. Every story identifies a user role, states the desired action or feature, and explains its benefit using the requested “As a …, I want … so that …” structure.
+ Step 3: Check if evaluation is positive
+✅ Final solution accepted.
+
+Result of step 2 (Product Manager):
+### Email ingestion and classification
+
+- As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.
+- As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.
+- As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.
+- As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.
+
+### Knowledge retrieval and responses
+
+- As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.
+- As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.
+- As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.
+- As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.
+- As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.
+
+### Routing and manual intervention
+
+- As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.
+- As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.
+- As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.
+- As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.
+
+### Monitoring and improvement
+
+- As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.
+- As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.
+- As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.
+- As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.
+
+### Security and privacy
+
+- As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.
+- As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.
+- As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.
+
+====================================================================================================
+Executing step 3/5: Group related user stories into product features.
+====================================================================================================
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/embeddings "HTTP/1.1 200 OK"
+[Router] similarity to Product Manager: 0.698
+[Router] similarity to Program Manager: 0.820
+[Router] similarity to Development Engineer: 0.586
+[Router] Best agent: Program Manager (score=0.820)
+
+--- Interaction 1 ---
+ Step 1: Worker agent generates a response to the prompt
+Prompt:
+Group related user stories into product features.
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Worker Agent Response:
+Feature Name: Email Ingestion and Classification
+Description: Captures incoming external email from designated mailboxes and determines how each message should be handled.
+Key Functionality: Connects through SMTP, IMAP, or REST APIs, retrieves messages in real time, extracts sender, recipient, subject, and received time, and classifies messages by intent, category, urgency, and required expertise within five seconds of receipt. Assigns a confidence score to guide automated or manual handling.
+User Benefit: Support representatives can prioritize urgent messages and quickly identify which inquiries need human judgment.
+
+Feature Name: Knowledge Base Retrieval and Management
+Description: Gives the router access to approved organizational knowledge and helps keep that knowledge current.
+Key Functionality: Retrieves guidance relevant to each inquiry, incorporates useful information from resolved inquiries, and lets IT administrators manage approved content through the configuration panel.
+User Benefit: Support representatives can rely on current guidance, and the router can answer more recurring questions as the knowledge base grows.
+
+Feature Name: Response Drafting and Approval
+Description: Drafts replies to routine inquiries and gives support representatives control over what gets sent.
+Key Functionality: Uses retrieval-augmented generation to draft replies from approved knowledge and email context. Lets support representatives review, edit, and approve drafts before dispatch.
+User Benefit: Support representatives spend less time drafting routine replies while keeping customer communications accurate and consistent.
+
+Feature Name: Expert Routing and Manual Overrides
+Description: Assigns complex inquiries to subject matter experts and gives support representatives a way to correct automated decisions.
+Key Functionality: Uses email classification and configurable business rules to assign messages to the appropriate expert. Includes relevant metadata and prior correspondence, supports manual overrides and reassignment, and lets IT administrators manage routing rules and system settings through the web interface.
+User Benefit: Experts receive relevant inquiries with the context they need, and support representatives can resolve misrouting and exceptions quickly.
+
+Feature Name: Monitoring, Analytics, and Continuous Improvement
+Description: Helps IT administrators track operational performance and improve automated email handling.
+Key Functionality: Displays response times, routing accuracy, workflow bottlenecks, email volumes, recurring inquiries, and unanswered questions. Tracks service availability and throughput against the 99.9% uptime and 10,000-emails-per-hour requirements and uses feedback on classifications, routing decisions, and responses to improve the models.
+User Benefit: Administrators can detect slowdowns and interruptions, inform staffing decisions, identify gaps in approved guidance, and improve automation over time.
+
+Feature Name: Email Security and Privacy
+Description: Protects email data and restricts access to sensitive information and administrative settings.
+Key Functionality: Encrypts email data at rest and in transit, requires TLS 1.2 or higher for connections to external email services, enforces role-based access controls and administrative multi-factor authentication, and masks or anonymizes personally identifiable information before processing when required.
+User Benefit: Administrators can limit access to authorized users and handle sensitive correspondence in line with applicable data protection requirements.
+ Step 2: Evaluator agent judges the response
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluator Agent Evaluation:
+Yes. Each of the six product features has a clear name, a brief description of its purpose, specific functionality, and a user benefit tied to that functionality.
+ Step 3: Check if evaluation is positive
+✅ Final solution accepted.
+
+Result of step 3 (Program Manager):
+Feature Name: Email Ingestion and Classification
+Description: Captures incoming external email from designated mailboxes and determines how each message should be handled.
+Key Functionality: Connects through SMTP, IMAP, or REST APIs, retrieves messages in real time, extracts sender, recipient, subject, and received time, and classifies messages by intent, category, urgency, and required expertise within five seconds of receipt. Assigns a confidence score to guide automated or manual handling.
+User Benefit: Support representatives can prioritize urgent messages and quickly identify which inquiries need human judgment.
+
+Feature Name: Knowledge Base Retrieval and Management
+Description: Gives the router access to approved organizational knowledge and helps keep that knowledge current.
+Key Functionality: Retrieves guidance relevant to each inquiry, incorporates useful information from resolved inquiries, and lets IT administrators manage approved content through the configuration panel.
+User Benefit: Support representatives can rely on current guidance, and the router can answer more recurring questions as the knowledge base grows.
+
+Feature Name: Response Drafting and Approval
+Description: Drafts replies to routine inquiries and gives support representatives control over what gets sent.
+Key Functionality: Uses retrieval-augmented generation to draft replies from approved knowledge and email context. Lets support representatives review, edit, and approve drafts before dispatch.
+User Benefit: Support representatives spend less time drafting routine replies while keeping customer communications accurate and consistent.
+
+Feature Name: Expert Routing and Manual Overrides
+Description: Assigns complex inquiries to subject matter experts and gives support representatives a way to correct automated decisions.
+Key Functionality: Uses email classification and configurable business rules to assign messages to the appropriate expert. Includes relevant metadata and prior correspondence, supports manual overrides and reassignment, and lets IT administrators manage routing rules and system settings through the web interface.
+User Benefit: Experts receive relevant inquiries with the context they need, and support representatives can resolve misrouting and exceptions quickly.
+
+Feature Name: Monitoring, Analytics, and Continuous Improvement
+Description: Helps IT administrators track operational performance and improve automated email handling.
+Key Functionality: Displays response times, routing accuracy, workflow bottlenecks, email volumes, recurring inquiries, and unanswered questions. Tracks service availability and throughput against the 99.9% uptime and 10,000-emails-per-hour requirements and uses feedback on classifications, routing decisions, and responses to improve the models.
+User Benefit: Administrators can detect slowdowns and interruptions, inform staffing decisions, identify gaps in approved guidance, and improve automation over time.
+
+Feature Name: Email Security and Privacy
+Description: Protects email data and restricts access to sensitive information and administrative settings.
+Key Functionality: Encrypts email data at rest and in transit, requires TLS 1.2 or higher for connections to external email services, enforces role-based access controls and administrative multi-factor authentication, and masks or anonymizes personally identifiable information before processing when required.
+User Benefit: Administrators can limit access to authorized users and handle sensitive correspondence in line with applicable data protection requirements.
+
+====================================================================================================
+Executing step 4/5: Define the engineering tasks needed to implement each user story.
+====================================================================================================
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/embeddings "HTTP/1.1 200 OK"
+[Router] similarity to Product Manager: 0.648
+[Router] similarity to Program Manager: 0.707
+[Router] similarity to Development Engineer: 0.796
+[Router] Best agent: Development Engineer (score=0.796)
+
+--- Interaction 1 ---
+ Step 1: Worker agent generates a response to the prompt
+Prompt:
+Define the engineering tasks needed to implement each user story.
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Worker Agent Response:
+Task ID: ER-01
+Task Title: Connect designated mailboxes and ingest external email
+Related User Story: “As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.”
+Description: Build SMTP, IMAP, and REST ingestion adapters and pass incoming external messages to the processing pipeline.
+Acceptance Criteria: Each supported adapter captures new external email from a designated mailbox in real time. Internal employee-to-employee messages are excluded. Repeated delivery of the same message does not create duplicate processing records. Existing email servers require no modifications.
+Estimated Effort: 8 engineering days
+Dependencies: ER-18
+
+Task ID: ER-02
+Task Title: Extract and display email metadata
+Related User Story: “As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.”
+Description: Parse each incoming email into a message record and display the extracted fields in the support web interface.
+Acceptance Criteria: The message view displays the sender, recipient, subject, and received time for email received through each supported adapter. The parser preserves the received time and handles missing fields without blocking the message pipeline.
+Estimated Effort: 3 engineering days
+Dependencies: ER-01, ER-19
+
+Task ID: ER-03
+Task Title: Classify incoming email with an LLM
+Related User Story: “As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.”
+Description: Build the classifier and expose all four classification fields in the support web interface.
+Acceptance Criteria: Incoming external email is classified by intent, category, urgency, and required expertise within five seconds of receipt while processing 10,000 emails per hour. Support representatives can view the four fields and identify urgent messages.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-20
+
+Task ID: ER-04
+Task Title: Score classification confidence and select a handling path
+Related User Story: “As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.”
+Description: Persist and display a confidence score for each classification, and use it with the message category to determine whether automation may proceed.
+Acceptance Criteria: Each saved classification has a visible confidence score. Low-confidence messages enter manual handling. Sufficiently confident routine inquiries can proceed to draft generation, and sufficiently confident complex inquiries can proceed to routing evaluation.
+Estimated Effort: 4 engineering days
+Dependencies: ER-03
+
+Task ID: ER-05
+Task Title: Retrieve relevant approved knowledge
+Related User Story: “As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.”
+Description: Build vector indexing and retrieval against approved organizational knowledge using the inquiry’s classified intent.
+Acceptance Criteria: Retrieval returns relevant approved entries for supported inquiries and excludes entries that are unapproved or no longer active. When no relevant approved information is found, the result records the knowledge gap and makes it available for manual handling and reporting.
+Estimated Effort: 6 engineering days
+Dependencies: ER-03
+
+Task ID: ER-06
+Task Title: Generate grounded drafts for routine inquiries
+Related User Story: “As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.”
+Description: Use retrieval-augmented generation to create and store a draft from approved knowledge and the relevant email context.
+Acceptance Criteria: An eligible routine inquiry with relevant approved knowledge produces a draft linked to the incoming message. The draft uses the retrieved guidance and relevant inquiry details. Inquiries without sufficient approved knowledge enter manual handling.
+Estimated Effort: 5 engineering days
+Dependencies: ER-04, ER-05, ER-20
+
+Task ID: ER-07
+Task Title: Review, approve, and dispatch generated drafts
+Related User Story: “As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.”
+Description: Build the review interface, persist edits and approval state, and dispatch approved replies through the email integration.
+Acceptance Criteria: Authorized representatives can view and edit a draft before approving it. Dispatch sends the approved version only after approval. Repeated approval or dispatch requests do not create duplicate replies, and the interface shows the send status.
+Estimated Effort: 6 engineering days
+Dependencies: ER-01, ER-06, ER-18, ER-19
+
+Task ID: ER-08
+Task Title: Capture knowledge from resolved inquiries
+Related User Story: “As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.”
+Description: Create a workflow for support representatives to submit reusable information from resolved inquiries for knowledge-base approval and indexing.
+Acceptance Criteria: A representative can submit information linked to a resolved inquiry. Once approved in the knowledge-base panel, the entry is indexed and retrievable for a relevant inquiry. Pending entries are excluded from retrieval.
+Estimated Effort: 4 engineering days
+Dependencies: ER-09, ER-20
+
+Task ID: ER-09
+Task Title: Manage approved knowledge through the configuration panel
+Related User Story: “As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.”
+Description: Build web controls to add, edit, approve, and deactivate knowledge entries and synchronize approved changes to the retrieval index.
+Acceptance Criteria: An administrator can manage entries through the panel. Approved updates become available to retrieval, deactivated entries are excluded, and unauthorized users cannot change knowledge entries.
+Estimated Effort: 5 engineering days
+Dependencies: ER-05, ER-19
+
+Task ID: ER-10
+Task Title: Assign complex inquiries using routing rules
+Related User Story: “As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.”
+Description: Build a rules engine that evaluates classification, confidence, and required expertise against configured rules and records the SME assignment.
+Acceptance Criteria: A complex inquiry with a qualifying rule match is assigned to the SME specified by the rule. Messages with no qualifying match enter manual handling. The system records the rule and assignment outcome for reporting.
+Estimated Effort: 6 engineering days
+Dependencies: ER-04, ER-13
+
+Task ID: ER-11
+Task Title: Forward inquiries with metadata and correspondence history
+Related User Story: “As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.”
+Description: Assemble the routed message with its extracted metadata and available correspondence from the same conversation, then forward it to the assigned SME.
+Acceptance Criteria: The assigned SME receives the inquiry with its sender, recipient, subject, received time, and available relevant history. Messages without earlier correspondence still forward successfully.
+Estimated Effort: 4 engineering days
+Dependencies: ER-01, ER-02, ER-10, ER-18
+
+Task ID: ER-12
+Task Title: Override automated decisions and reassign messages
+Related User Story: “As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.”
+Description: Add support controls for changing a message’s handling path or SME assignment, and record each correction.
+Acceptance Criteria: Authorized representatives can override a pending automated action or reassign a routed message. The active message record reflects the correction, pending automation honors it, and the original and corrected decisions remain available for reporting.
+Estimated Effort: 5 engineering days
+Dependencies: ER-06, ER-10, ER-11, ER-19
+
+Task ID: ER-13
+Task Title: Configure routing rules and system settings
+Related User Story: “As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.”
+Description: Build administrative web controls to manage routing conditions, rule priority, SME assignments, and confidence thresholds.
+Acceptance Criteria: Administrators can create, edit, and deactivate rules and save supported settings. Invalid rules and settings produce validation errors. The handling pipeline uses the saved configuration for subsequent decisions.
+Estimated Effort: 5 engineering days
+Dependencies: ER-04, ER-19
+
+Task ID: ER-14
+Task Title: Report response times, routing accuracy, and bottlenecks
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Record workflow timestamps and outcomes and build a dashboard for response time, routing accuracy, and stage delays.
+Acceptance Criteria: The dashboard reports elapsed time from receipt to first response where both timestamps are available. It calculates routing accuracy from evaluated assignments and shows how many assignments were evaluated. It displays queue depth and wait time by workflow stage.
+Estimated Effort: 6 engineering days
+Dependencies: ER-07, ER-11, ER-12, ER-19
+
+Task ID: ER-15
+Task Title: Report email volumes, recurring inquiries, and knowledge gaps
+Related User Story: “As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.”
+Description: Aggregate incoming message counts, inquiry categories, and unanswered outcomes for selected reporting periods.
+Acceptance Criteria: Administrators can view email volume over time, recurring inquiry categories by frequency, and inquiries for which the router could not produce a grounded answer. The reported counts reconcile with the underlying workflow records for the selected period.
+Estimated Effort: 5 engineering days
+Dependencies: ER-05, ER-06, ER-14, ER-20
+
+Task ID: ER-16
+Task Title: Capture feedback and support model improvement
+Related User Story: “As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.”
+Description: Capture classification corrections, routing overrides, and draft feedback. Provide a workflow for reviewing that feedback and using it to evaluate and train model updates.
+Acceptance Criteria: Reviewers can associate feedback with the original output and the corrected or approved result. Administrators can use reviewed feedback for model training and compare candidate and current models on classification, routing, and response quality before activating an update.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04, ER-07, ER-12, ER-19, ER-20
+
+Task ID: ER-17
+Task Title: Monitor availability, throughput, and classification latency
+Related User Story: “As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.”
+Description: Instrument email processing and display availability, throughput, and receipt-to-classification latency in the monitoring dashboard.
+Acceptance Criteria: Administrators can compare measured availability and throughput with the 99.9% uptime and 10,000-emails-per-hour targets. A load test verifies that the pipeline handles 10,000 emails per hour while classifying incoming messages within five seconds of receipt. A simulated interruption is visible in the dashboard.
+Estimated Effort: 6 engineering days
+Dependencies: ER-03, ER-14
+
+Task ID: ER-18
+Task Title: Encrypt stored email data and secure email transport
+Related User Story: “As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.”
+Description: Apply AES-256 encryption to persisted email data and transmitted email payloads, and enforce TLS 1.2 or higher on connections to external email services.
+Acceptance Criteria: Persisted email data uses AES-256 encryption. Inbound and outbound external email connections use TLS 1.2 or higher with AES-256 encryption, and incompatible connections are rejected.
+Estimated Effort: 5 engineering days
+Dependencies: None
+
+Task ID: ER-19
+Task Title: Enforce role-based access and administrative MFA
+Related User Story: “As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.”
+Description: Define permissions for support representatives, SMEs, and administrators, enforce them in the web interface and APIs, and require multi-factor authentication for administrative access.
+Acceptance Criteria: Each role can access only its permitted messages and actions. Direct API calls enforce the same permissions as the web interface. Administrative access requires successful multi-factor authentication.
+Estimated Effort: 6 engineering days
+Dependencies: None
+
+Task ID: ER-20
+Task Title: Mask or anonymize PII before downstream processing
+Related User Story: “As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.”
+Description: Apply the organization’s PII handling requirements after ingestion and before supplying protected email content to downstream processing.
+Acceptance Criteria: When masking or anonymization is required, protected fields are transformed before classification, retrieval, generation, analytics, or model training receives them. A message that cannot be transformed is held for authorized handling.
+Estimated Effort: 6 engineering days
+Dependencies: ER-02, ER-18, ER-19
+ Step 2: Evaluator agent judges the response
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluator Agent Evaluation:
+Yes. All 20 tasks include the seven required fields in the specified order. Each has a unique ID, a development title, a related user story, a technical description, specific acceptance criteria, an effort estimate, and either prerequisite task IDs or “None.”
+ Step 3: Check if evaluation is positive
+✅ Final solution accepted.
+
+Result of step 4 (Development Engineer):
+Task ID: ER-01
+Task Title: Connect designated mailboxes and ingest external email
+Related User Story: “As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.”
+Description: Build SMTP, IMAP, and REST ingestion adapters and pass incoming external messages to the processing pipeline.
+Acceptance Criteria: Each supported adapter captures new external email from a designated mailbox in real time. Internal employee-to-employee messages are excluded. Repeated delivery of the same message does not create duplicate processing records. Existing email servers require no modifications.
+Estimated Effort: 8 engineering days
+Dependencies: ER-18
+
+Task ID: ER-02
+Task Title: Extract and display email metadata
+Related User Story: “As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.”
+Description: Parse each incoming email into a message record and display the extracted fields in the support web interface.
+Acceptance Criteria: The message view displays the sender, recipient, subject, and received time for email received through each supported adapter. The parser preserves the received time and handles missing fields without blocking the message pipeline.
+Estimated Effort: 3 engineering days
+Dependencies: ER-01, ER-19
+
+Task ID: ER-03
+Task Title: Classify incoming email with an LLM
+Related User Story: “As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.”
+Description: Build the classifier and expose all four classification fields in the support web interface.
+Acceptance Criteria: Incoming external email is classified by intent, category, urgency, and required expertise within five seconds of receipt while processing 10,000 emails per hour. Support representatives can view the four fields and identify urgent messages.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-20
+
+Task ID: ER-04
+Task Title: Score classification confidence and select a handling path
+Related User Story: “As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.”
+Description: Persist and display a confidence score for each classification, and use it with the message category to determine whether automation may proceed.
+Acceptance Criteria: Each saved classification has a visible confidence score. Low-confidence messages enter manual handling. Sufficiently confident routine inquiries can proceed to draft generation, and sufficiently confident complex inquiries can proceed to routing evaluation.
+Estimated Effort: 4 engineering days
+Dependencies: ER-03
+
+Task ID: ER-05
+Task Title: Retrieve relevant approved knowledge
+Related User Story: “As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.”
+Description: Build vector indexing and retrieval against approved organizational knowledge using the inquiry’s classified intent.
+Acceptance Criteria: Retrieval returns relevant approved entries for supported inquiries and excludes entries that are unapproved or no longer active. When no relevant approved information is found, the result records the knowledge gap and makes it available for manual handling and reporting.
+Estimated Effort: 6 engineering days
+Dependencies: ER-03
+
+Task ID: ER-06
+Task Title: Generate grounded drafts for routine inquiries
+Related User Story: “As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.”
+Description: Use retrieval-augmented generation to create and store a draft from approved knowledge and the relevant email context.
+Acceptance Criteria: An eligible routine inquiry with relevant approved knowledge produces a draft linked to the incoming message. The draft uses the retrieved guidance and relevant inquiry details. Inquiries without sufficient approved knowledge enter manual handling.
+Estimated Effort: 5 engineering days
+Dependencies: ER-04, ER-05, ER-20
+
+Task ID: ER-07
+Task Title: Review, approve, and dispatch generated drafts
+Related User Story: “As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.”
+Description: Build the review interface, persist edits and approval state, and dispatch approved replies through the email integration.
+Acceptance Criteria: Authorized representatives can view and edit a draft before approving it. Dispatch sends the approved version only after approval. Repeated approval or dispatch requests do not create duplicate replies, and the interface shows the send status.
+Estimated Effort: 6 engineering days
+Dependencies: ER-01, ER-06, ER-18, ER-19
+
+Task ID: ER-08
+Task Title: Capture knowledge from resolved inquiries
+Related User Story: “As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.”
+Description: Create a workflow for support representatives to submit reusable information from resolved inquiries for knowledge-base approval and indexing.
+Acceptance Criteria: A representative can submit information linked to a resolved inquiry. Once approved in the knowledge-base panel, the entry is indexed and retrievable for a relevant inquiry. Pending entries are excluded from retrieval.
+Estimated Effort: 4 engineering days
+Dependencies: ER-09, ER-20
+
+Task ID: ER-09
+Task Title: Manage approved knowledge through the configuration panel
+Related User Story: “As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.”
+Description: Build web controls to add, edit, approve, and deactivate knowledge entries and synchronize approved changes to the retrieval index.
+Acceptance Criteria: An administrator can manage entries through the panel. Approved updates become available to retrieval, deactivated entries are excluded, and unauthorized users cannot change knowledge entries.
+Estimated Effort: 5 engineering days
+Dependencies: ER-05, ER-19
+
+Task ID: ER-10
+Task Title: Assign complex inquiries using routing rules
+Related User Story: “As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.”
+Description: Build a rules engine that evaluates classification, confidence, and required expertise against configured rules and records the SME assignment.
+Acceptance Criteria: A complex inquiry with a qualifying rule match is assigned to the SME specified by the rule. Messages with no qualifying match enter manual handling. The system records the rule and assignment outcome for reporting.
+Estimated Effort: 6 engineering days
+Dependencies: ER-04, ER-13
+
+Task ID: ER-11
+Task Title: Forward inquiries with metadata and correspondence history
+Related User Story: “As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.”
+Description: Assemble the routed message with its extracted metadata and available correspondence from the same conversation, then forward it to the assigned SME.
+Acceptance Criteria: The assigned SME receives the inquiry with its sender, recipient, subject, received time, and available relevant history. Messages without earlier correspondence still forward successfully.
+Estimated Effort: 4 engineering days
+Dependencies: ER-01, ER-02, ER-10, ER-18
+
+Task ID: ER-12
+Task Title: Override automated decisions and reassign messages
+Related User Story: “As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.”
+Description: Add support controls for changing a message’s handling path or SME assignment, and record each correction.
+Acceptance Criteria: Authorized representatives can override a pending automated action or reassign a routed message. The active message record reflects the correction, pending automation honors it, and the original and corrected decisions remain available for reporting.
+Estimated Effort: 5 engineering days
+Dependencies: ER-06, ER-10, ER-11, ER-19
+
+Task ID: ER-13
+Task Title: Configure routing rules and system settings
+Related User Story: “As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.”
+Description: Build administrative web controls to manage routing conditions, rule priority, SME assignments, and confidence thresholds.
+Acceptance Criteria: Administrators can create, edit, and deactivate rules and save supported settings. Invalid rules and settings produce validation errors. The handling pipeline uses the saved configuration for subsequent decisions.
+Estimated Effort: 5 engineering days
+Dependencies: ER-04, ER-19
+
+Task ID: ER-14
+Task Title: Report response times, routing accuracy, and bottlenecks
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Record workflow timestamps and outcomes and build a dashboard for response time, routing accuracy, and stage delays.
+Acceptance Criteria: The dashboard reports elapsed time from receipt to first response where both timestamps are available. It calculates routing accuracy from evaluated assignments and shows how many assignments were evaluated. It displays queue depth and wait time by workflow stage.
+Estimated Effort: 6 engineering days
+Dependencies: ER-07, ER-11, ER-12, ER-19
+
+Task ID: ER-15
+Task Title: Report email volumes, recurring inquiries, and knowledge gaps
+Related User Story: “As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.”
+Description: Aggregate incoming message counts, inquiry categories, and unanswered outcomes for selected reporting periods.
+Acceptance Criteria: Administrators can view email volume over time, recurring inquiry categories by frequency, and inquiries for which the router could not produce a grounded answer. The reported counts reconcile with the underlying workflow records for the selected period.
+Estimated Effort: 5 engineering days
+Dependencies: ER-05, ER-06, ER-14, ER-20
+
+Task ID: ER-16
+Task Title: Capture feedback and support model improvement
+Related User Story: “As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.”
+Description: Capture classification corrections, routing overrides, and draft feedback. Provide a workflow for reviewing that feedback and using it to evaluate and train model updates.
+Acceptance Criteria: Reviewers can associate feedback with the original output and the corrected or approved result. Administrators can use reviewed feedback for model training and compare candidate and current models on classification, routing, and response quality before activating an update.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04, ER-07, ER-12, ER-19, ER-20
+
+Task ID: ER-17
+Task Title: Monitor availability, throughput, and classification latency
+Related User Story: “As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.”
+Description: Instrument email processing and display availability, throughput, and receipt-to-classification latency in the monitoring dashboard.
+Acceptance Criteria: Administrators can compare measured availability and throughput with the 99.9% uptime and 10,000-emails-per-hour targets. A load test verifies that the pipeline handles 10,000 emails per hour while classifying incoming messages within five seconds of receipt. A simulated interruption is visible in the dashboard.
+Estimated Effort: 6 engineering days
+Dependencies: ER-03, ER-14
+
+Task ID: ER-18
+Task Title: Encrypt stored email data and secure email transport
+Related User Story: “As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.”
+Description: Apply AES-256 encryption to persisted email data and transmitted email payloads, and enforce TLS 1.2 or higher on connections to external email services.
+Acceptance Criteria: Persisted email data uses AES-256 encryption. Inbound and outbound external email connections use TLS 1.2 or higher with AES-256 encryption, and incompatible connections are rejected.
+Estimated Effort: 5 engineering days
+Dependencies: None
+
+Task ID: ER-19
+Task Title: Enforce role-based access and administrative MFA
+Related User Story: “As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.”
+Description: Define permissions for support representatives, SMEs, and administrators, enforce them in the web interface and APIs, and require multi-factor authentication for administrative access.
+Acceptance Criteria: Each role can access only its permitted messages and actions. Direct API calls enforce the same permissions as the web interface. Administrative access requires successful multi-factor authentication.
+Estimated Effort: 6 engineering days
+Dependencies: None
+
+Task ID: ER-20
+Task Title: Mask or anonymize PII before downstream processing
+Related User Story: “As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.”
+Description: Apply the organization’s PII handling requirements after ingestion and before supplying protected email content to downstream processing.
+Acceptance Criteria: When masking or anonymization is required, protected fields are transformed before classification, retrieval, generation, analytics, or model training receives them. A message that cannot be transformed is held for authorized handling.
+Estimated Effort: 6 engineering days
+Dependencies: ER-02, ER-18, ER-19
+
+====================================================================================================
+Executing step 5/5: Assemble the features, user stories, and engineering tasks into a development plan. Check that the plan covers all functionality in the specification and that every story has implementation tasks.
+====================================================================================================
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/embeddings "HTTP/1.1 200 OK"
+[Router] similarity to Product Manager: 0.634
+[Router] similarity to Program Manager: 0.682
+[Router] similarity to Development Engineer: 0.725
+[Router] Best agent: Development Engineer (score=0.725)
+
+--- Interaction 1 ---
+ Step 1: Worker agent generates a response to the prompt
+Prompt:
+Assemble the features, user stories, and engineering tasks into a development plan. Check that the plan covers all functionality in the specification and that every story has implementation tasks.
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Worker Agent Response:
+Task ID: ER-01
+Task Title: Email ingestion | Connect designated mailboxes
+Related User Story: “As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.”
+Description: Build mailbox integrations for SMTP, IMAP, and REST APIs. Capture incoming external messages and pass them to preprocessing through the existing email infrastructure.
+Acceptance Criteria: Each supported integration captures external messages from a designated mailbox in real time. Internal employee-to-employee messages are excluded. The integration operates with existing backend email servers as configured.
+Estimated Effort: 8 engineering days
+Dependencies: ER-18
+
+Task ID: ER-02
+Task Title: Email ingestion | Extract message metadata and content
+Related User Story: “As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.”
+Description: Preprocess incoming messages into a common record containing email content and metadata. Display the required metadata in the support web interface.
+Acceptance Criteria: For messages received through each supported integration, the support view displays sender, recipient, subject, and received time. The preprocessed record provides the content needed for classification and preserves the message’s link to its correspondence history.
+Estimated Effort: 5 engineering days
+Dependencies: ER-01, ER-19
+
+Task ID: ER-03
+Task Title: Message classification | Determine intent, category, urgency, and expertise
+Related User Story: “As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.”
+Description: Build the LLM-based classification pipeline and expose classification results in the support web interface and workflow.
+Acceptance Criteria: Incoming emails receive intent, category, urgency, and required-expertise classifications within five seconds of receipt. Support representatives can see the results and identify urgent messages.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-20
+
+Task ID: ER-04
+Task Title: Message classification | Score confidence and select the handling path
+Related User Story: “As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.”
+Description: Record and display a confidence score for each classification. Apply the configured decision thresholds alongside inquiry type and routing rules to select draft generation, SME routing, or manual handling.
+Acceptance Criteria: Each completed classification has a visible confidence score. Test messages exercise all three handling paths. Messages below the applicable confidence threshold reach manual review, and eligible high-confidence routing matches reach the routing workflow.
+Estimated Effort: 5 engineering days
+Dependencies: ER-03
+
+Task ID: ER-05
+Task Title: Knowledge retrieval | Index and retrieve approved guidance
+Related User Story: “As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.”
+Description: Implement vector storage and retrieval for organizational knowledge. Search by classified intent and inquiry context, limiting retrieval to approved material.
+Acceptance Criteria: Queries with relevant approved guidance return matching material. Unapproved and withdrawn material is excluded. A query with insufficient approved guidance produces a result the response workflow can recognize.
+Estimated Effort: 8 engineering days
+Dependencies: ER-03, ER-18, ER-20
+
+Task ID: ER-06
+Task Title: Response generation | Draft routine replies using retrieved guidance
+Related User Story: “As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.”
+Description: Implement the retrieval-augmented generation workflow for eligible routine inquiries using approved knowledge and relevant email context.
+Acceptance Criteria: Eligible inquiries with sufficient guidance produce drafts consistent with the retrieved material and message context. Inquiries with insufficient guidance enter human handling and are recorded for knowledge-gap analysis.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04, ER-05
+
+Task ID: ER-07
+Task Title: Response approval | Review, edit, approve, and dispatch drafts
+Related User Story: “As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.”
+Description: Build the draft review workflow in the support web interface and connect approved replies to outbound email delivery.
+Acceptance Criteria: An authorized representative can open, edit, and approve a draft. Dispatch sends the approved version, including any edits, and records the outcome. Drafts awaiting approval cannot be sent. Retrying a failed dispatch does not duplicate a reply already sent.
+Estimated Effort: 8 engineering days
+Dependencies: ER-01, ER-06, ER-19
+
+Task ID: ER-08
+Task Title: Knowledge improvement | Capture reusable information from resolved inquiries
+Related User Story: “As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.”
+Description: Capture reusable information from resolved inquiries and submit it for knowledge-base approval and indexing.
+Acceptance Criteria: A representative can submit information from a resolved inquiry. Once approved, the information is indexed and retrievable for a relevant subsequent inquiry. Pending material is excluded from retrieval.
+Estimated Effort: 5 engineering days
+Dependencies: ER-09, ER-20
+
+Task ID: ER-09
+Task Title: Knowledge configuration | Manage approved content
+Related User Story: “As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.”
+Description: Build web controls for adding, reviewing, approving, updating, and withdrawing knowledge-base entries. Synchronize approval and content changes with retrieval.
+Acceptance Criteria: An authorized administrator can complete each content-management action in the configuration panel. Subsequent retrieval reflects approved changes and excludes withdrawn entries.
+Estimated Effort: 8 engineering days
+Dependencies: ER-05, ER-19
+
+Task ID: ER-10
+Task Title: Routing | Match inquiries to subject matter experts
+Related User Story: “As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.”
+Description: Evaluate predefined routing rules against classification results and SME expertise. Assign matching complex inquiries and other eligible high-confidence messages, and send unmatched inquiries to manual handling.
+Acceptance Criteria: Matching inquiries are assigned to the SME selected by the configured rules. Unmatched inquiries remain available for human assignment. The system records the rule and assignment for review and accuracy measurement.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04
+
+Task ID: ER-11
+Task Title: Routing | Forward metadata and prior correspondence
+Related User Story: “As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.”
+Description: Build context-aware forwarding that packages the inquiry, relevant metadata, and available prior correspondence for the assigned SME.
+Acceptance Criteria: A routed inquiry reaches the assigned SME with its email content, relevant metadata, and available prior correspondence from the same thread. An inquiry with no available history can still be forwarded.
+Estimated Effort: 5 engineering days
+Dependencies: ER-01, ER-02, ER-10, ER-19
+
+Task ID: ER-12
+Task Title: Manual intervention | Override decisions and reassign inquiries
+Related User Story: “As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.”
+Description: Add support web controls for taking over automated handling, changing the handling path, and reassigning inquiries.
+Acceptance Criteria: An authorized representative can override an automated decision and reassign a routed message. Pending workflow actions honor the revised decision. The system records the original decision and the correction.
+Estimated Effort: 5 engineering days
+Dependencies: ER-07, ER-10, ER-11, ER-19
+
+Task ID: ER-13
+Task Title: System configuration | Manage routing rules and settings
+Related User Story: “As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.”
+Description: Build web controls for designated mailbox settings, SME mappings, routing rules, rule precedence, and confidence thresholds. Feed saved settings into the applicable workflows.
+Acceptance Criteria: Administrators can configure each setting through the web interface. Invalid rules and thresholds are rejected with an actionable explanation. Subsequent processing uses the saved settings.
+Estimated Effort: 8 engineering days
+Dependencies: ER-01, ER-04, ER-10, ER-19
+
+Task ID: ER-14
+Task Title: Management dashboard | Measure response times, routing accuracy, and bottlenecks
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Record receipt, workflow transitions, routing outcomes, human corrections, and response timestamps. Build dashboard views for response times, routing accuracy, queue wait times, and routine inquiry automation.
+Acceptance Criteria: Dashboard values reconcile with known workflow records. Routing accuracy uses reviewed outcomes, and the dashboard identifies stages with accumulating or aging work. Reporting supports tracking the three-month response-time reduction target of 60%, the pilot routing accuracy target of 90%, and the routine inquiry automation target of at least 40%.
+Estimated Effort: 8 engineering days
+Dependencies: ER-07, ER-10, ER-12, ER-19
+
+Task ID: ER-15
+Task Title: Management analytics | Identify volume trends and knowledge gaps
+Related User Story: “As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.”
+Description: Aggregate incoming volume, recurring intents, and inquiries with insufficient approved guidance. Present trends and knowledge gaps in the management dashboard.
+Acceptance Criteria: An administrator can view email volume and recurring inquiry patterns over time and identify questions the response workflow could not answer. Dashboard counts reconcile with known inbound and workflow records.
+Estimated Effort: 5 engineering days
+Dependencies: ER-06, ER-14
+
+Task ID: ER-16
+Task Title: Continuous improvement | Capture feedback and evaluate model updates
+Related User Story: “As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.”
+Description: Collect classification corrections, routing feedback, and response feedback. Build a controlled workflow to select reviewed examples, train candidate models, and compare them with the current versions before promotion.
+Acceptance Criteria: Feedback for all three decision types is linked to the original outcome and available to authorized administrators. Reviewed examples can be used to train a candidate model. Administrators can compare candidate and current model results and select the version used in production.
+Estimated Effort: 13 engineering days
+Dependencies: ER-07, ER-12, ER-14, ER-20
+
+Task ID: ER-17
+Task Title: Service operations | Monitor availability, latency, and processing capacity
+Related User Story: “As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.”
+Description: Instrument service health, ingestion and classification latency, throughput, failures, and backlog. Deploy recovery and scaling controls on secure servers within the existing IT infrastructure and run load and recovery checks.
+Acceptance Criteria: Availability monitoring reports performance against the 99.9% uptime target and surfaces interruptions or slowdowns. A load test sustains at least 10,000 emails per hour without breaching the five-second classification requirement or accumulating a growing backlog. Recovery testing confirms that processing resumes after a simulated interruption.
+Estimated Effort: 13 engineering days
+Dependencies: ER-03, ER-13, ER-14, ER-18
+
+Task ID: ER-18
+Task Title: Security | Protect stored and transmitted email data
+Related User Story: “As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.”
+Description: Implement AES-256 encryption for stored email data and configure encrypted transport for email data. Require TLS 1.2 or higher and AES-256 cipher suites on external email-service connections.
+Acceptance Criteria: Configuration and integration checks verify AES-256 protection for stored email data and encrypted transport for email traffic. External email-service connections reject TLS versions below 1.2 and cipher suites outside the configured AES-256 policy.
+Estimated Effort: 8 engineering days
+Dependencies: None
+
+Task ID: ER-19
+Task Title: Security | Enforce role-based access and administrative MFA
+Related User Story: “As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.”
+Description: Define permissions for support representatives, SMEs, and IT administrators. Enforce those permissions in the web interface and backend, and require multi-factor authentication for administrative access.
+Acceptance Criteria: Each role can perform its authorized actions. Direct backend requests outside the caller’s permissions are denied. Administrative access requires successful multi-factor authentication.
+Estimated Effort: 8 engineering days
+Dependencies: None
+
+Task ID: ER-20
+Task Title: Data privacy | Mask or anonymize personal information before processing
+Related User Story: “As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.”
+Description: Apply organizational data protection rules to email-derived data before it reaches downstream classification, retrieval, generation, analytics, or training when masking or anonymization is required.
+Acceptance Criteria: Test messages subject to masking or anonymization rules reach downstream components only in the permitted form. Original correspondence is protected by encryption and role-based access. Privacy review verifies the handling against applicable GDPR, CCPA, and organizational requirements.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-18, ER-19
+
+Task ID: ER-21
+Task Title: Pilot validation | Verify end-to-end workflows and product objectives
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Run end-to-end scenarios across all twenty Product Manager stories and record pilot baselines for the product objectives. Treat the estimated effort for each task as a planning estimate in engineering days.
+Acceptance Criteria: Each story has a linked implementation task and a verified scenario. The pilot measures routing accuracy against the 90% target. Baselines and measurement methods are recorded for the 60% response-time reduction within three months, 40% routine inquiry automation, 70% triage-time reduction, and 30% improvement in responsiveness-related customer satisfaction. Scalability validation covers the specified 200% email-volume growth scenario. Release validation confirms external-email processing through the existing email infrastructure and a web-only interface, with CRM integration outside release scope.
+Estimated Effort: 8 engineering days
+Dependencies: ER-08, ER-09, ER-11, ER-12, ER-13, ER-15, ER-16, ER-17
+ Step 2: Evaluator agent judges the response
+[INFO] HTTP Request: POST http://127.0.0.1:8792/v1/chat/completions "HTTP/1.1 200 OK"
+Evaluator Agent Evaluation:
+Yes. All 21 tasks use the seven required fields in the specified order. Each has a unique ID, a development title, a parent user story, a technical description, verifiable acceptance criteria, an effort estimate in engineering days, and either prerequisite task IDs or “None.”
+ Step 3: Check if evaluation is positive
+✅ Final solution accepted.
+
+Result of step 5 (Development Engineer):
+Task ID: ER-01
+Task Title: Email ingestion | Connect designated mailboxes
+Related User Story: “As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.”
+Description: Build mailbox integrations for SMTP, IMAP, and REST APIs. Capture incoming external messages and pass them to preprocessing through the existing email infrastructure.
+Acceptance Criteria: Each supported integration captures external messages from a designated mailbox in real time. Internal employee-to-employee messages are excluded. The integration operates with existing backend email servers as configured.
+Estimated Effort: 8 engineering days
+Dependencies: ER-18
+
+Task ID: ER-02
+Task Title: Email ingestion | Extract message metadata and content
+Related User Story: “As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.”
+Description: Preprocess incoming messages into a common record containing email content and metadata. Display the required metadata in the support web interface.
+Acceptance Criteria: For messages received through each supported integration, the support view displays sender, recipient, subject, and received time. The preprocessed record provides the content needed for classification and preserves the message’s link to its correspondence history.
+Estimated Effort: 5 engineering days
+Dependencies: ER-01, ER-19
+
+Task ID: ER-03
+Task Title: Message classification | Determine intent, category, urgency, and expertise
+Related User Story: “As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.”
+Description: Build the LLM-based classification pipeline and expose classification results in the support web interface and workflow.
+Acceptance Criteria: Incoming emails receive intent, category, urgency, and required-expertise classifications within five seconds of receipt. Support representatives can see the results and identify urgent messages.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-20
+
+Task ID: ER-04
+Task Title: Message classification | Score confidence and select the handling path
+Related User Story: “As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.”
+Description: Record and display a confidence score for each classification. Apply the configured decision thresholds alongside inquiry type and routing rules to select draft generation, SME routing, or manual handling.
+Acceptance Criteria: Each completed classification has a visible confidence score. Test messages exercise all three handling paths. Messages below the applicable confidence threshold reach manual review, and eligible high-confidence routing matches reach the routing workflow.
+Estimated Effort: 5 engineering days
+Dependencies: ER-03
+
+Task ID: ER-05
+Task Title: Knowledge retrieval | Index and retrieve approved guidance
+Related User Story: “As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.”
+Description: Implement vector storage and retrieval for organizational knowledge. Search by classified intent and inquiry context, limiting retrieval to approved material.
+Acceptance Criteria: Queries with relevant approved guidance return matching material. Unapproved and withdrawn material is excluded. A query with insufficient approved guidance produces a result the response workflow can recognize.
+Estimated Effort: 8 engineering days
+Dependencies: ER-03, ER-18, ER-20
+
+Task ID: ER-06
+Task Title: Response generation | Draft routine replies using retrieved guidance
+Related User Story: “As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.”
+Description: Implement the retrieval-augmented generation workflow for eligible routine inquiries using approved knowledge and relevant email context.
+Acceptance Criteria: Eligible inquiries with sufficient guidance produce drafts consistent with the retrieved material and message context. Inquiries with insufficient guidance enter human handling and are recorded for knowledge-gap analysis.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04, ER-05
+
+Task ID: ER-07
+Task Title: Response approval | Review, edit, approve, and dispatch drafts
+Related User Story: “As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.”
+Description: Build the draft review workflow in the support web interface and connect approved replies to outbound email delivery.
+Acceptance Criteria: An authorized representative can open, edit, and approve a draft. Dispatch sends the approved version, including any edits, and records the outcome. Drafts awaiting approval cannot be sent. Retrying a failed dispatch does not duplicate a reply already sent.
+Estimated Effort: 8 engineering days
+Dependencies: ER-01, ER-06, ER-19
+
+Task ID: ER-08
+Task Title: Knowledge improvement | Capture reusable information from resolved inquiries
+Related User Story: “As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.”
+Description: Capture reusable information from resolved inquiries and submit it for knowledge-base approval and indexing.
+Acceptance Criteria: A representative can submit information from a resolved inquiry. Once approved, the information is indexed and retrievable for a relevant subsequent inquiry. Pending material is excluded from retrieval.
+Estimated Effort: 5 engineering days
+Dependencies: ER-09, ER-20
+
+Task ID: ER-09
+Task Title: Knowledge configuration | Manage approved content
+Related User Story: “As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.”
+Description: Build web controls for adding, reviewing, approving, updating, and withdrawing knowledge-base entries. Synchronize approval and content changes with retrieval.
+Acceptance Criteria: An authorized administrator can complete each content-management action in the configuration panel. Subsequent retrieval reflects approved changes and excludes withdrawn entries.
+Estimated Effort: 8 engineering days
+Dependencies: ER-05, ER-19
+
+Task ID: ER-10
+Task Title: Routing | Match inquiries to subject matter experts
+Related User Story: “As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.”
+Description: Evaluate predefined routing rules against classification results and SME expertise. Assign matching complex inquiries and other eligible high-confidence messages, and send unmatched inquiries to manual handling.
+Acceptance Criteria: Matching inquiries are assigned to the SME selected by the configured rules. Unmatched inquiries remain available for human assignment. The system records the rule and assignment for review and accuracy measurement.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04
+
+Task ID: ER-11
+Task Title: Routing | Forward metadata and prior correspondence
+Related User Story: “As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.”
+Description: Build context-aware forwarding that packages the inquiry, relevant metadata, and available prior correspondence for the assigned SME.
+Acceptance Criteria: A routed inquiry reaches the assigned SME with its email content, relevant metadata, and available prior correspondence from the same thread. An inquiry with no available history can still be forwarded.
+Estimated Effort: 5 engineering days
+Dependencies: ER-01, ER-02, ER-10, ER-19
+
+Task ID: ER-12
+Task Title: Manual intervention | Override decisions and reassign inquiries
+Related User Story: “As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.”
+Description: Add support web controls for taking over automated handling, changing the handling path, and reassigning inquiries.
+Acceptance Criteria: An authorized representative can override an automated decision and reassign a routed message. Pending workflow actions honor the revised decision. The system records the original decision and the correction.
+Estimated Effort: 5 engineering days
+Dependencies: ER-07, ER-10, ER-11, ER-19
+
+Task ID: ER-13
+Task Title: System configuration | Manage routing rules and settings
+Related User Story: “As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.”
+Description: Build web controls for designated mailbox settings, SME mappings, routing rules, rule precedence, and confidence thresholds. Feed saved settings into the applicable workflows.
+Acceptance Criteria: Administrators can configure each setting through the web interface. Invalid rules and thresholds are rejected with an actionable explanation. Subsequent processing uses the saved settings.
+Estimated Effort: 8 engineering days
+Dependencies: ER-01, ER-04, ER-10, ER-19
+
+Task ID: ER-14
+Task Title: Management dashboard | Measure response times, routing accuracy, and bottlenecks
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Record receipt, workflow transitions, routing outcomes, human corrections, and response timestamps. Build dashboard views for response times, routing accuracy, queue wait times, and routine inquiry automation.
+Acceptance Criteria: Dashboard values reconcile with known workflow records. Routing accuracy uses reviewed outcomes, and the dashboard identifies stages with accumulating or aging work. Reporting supports tracking the three-month response-time reduction target of 60%, the pilot routing accuracy target of 90%, and the routine inquiry automation target of at least 40%.
+Estimated Effort: 8 engineering days
+Dependencies: ER-07, ER-10, ER-12, ER-19
+
+Task ID: ER-15
+Task Title: Management analytics | Identify volume trends and knowledge gaps
+Related User Story: “As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.”
+Description: Aggregate incoming volume, recurring intents, and inquiries with insufficient approved guidance. Present trends and knowledge gaps in the management dashboard.
+Acceptance Criteria: An administrator can view email volume and recurring inquiry patterns over time and identify questions the response workflow could not answer. Dashboard counts reconcile with known inbound and workflow records.
+Estimated Effort: 5 engineering days
+Dependencies: ER-06, ER-14
+
+Task ID: ER-16
+Task Title: Continuous improvement | Capture feedback and evaluate model updates
+Related User Story: “As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.”
+Description: Collect classification corrections, routing feedback, and response feedback. Build a controlled workflow to select reviewed examples, train candidate models, and compare them with the current versions before promotion.
+Acceptance Criteria: Feedback for all three decision types is linked to the original outcome and available to authorized administrators. Reviewed examples can be used to train a candidate model. Administrators can compare candidate and current model results and select the version used in production.
+Estimated Effort: 13 engineering days
+Dependencies: ER-07, ER-12, ER-14, ER-20
+
+Task ID: ER-17
+Task Title: Service operations | Monitor availability, latency, and processing capacity
+Related User Story: “As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.”
+Description: Instrument service health, ingestion and classification latency, throughput, failures, and backlog. Deploy recovery and scaling controls on secure servers within the existing IT infrastructure and run load and recovery checks.
+Acceptance Criteria: Availability monitoring reports performance against the 99.9% uptime target and surfaces interruptions or slowdowns. A load test sustains at least 10,000 emails per hour without breaching the five-second classification requirement or accumulating a growing backlog. Recovery testing confirms that processing resumes after a simulated interruption.
+Estimated Effort: 13 engineering days
+Dependencies: ER-03, ER-13, ER-14, ER-18
+
+Task ID: ER-18
+Task Title: Security | Protect stored and transmitted email data
+Related User Story: “As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.”
+Description: Implement AES-256 encryption for stored email data and configure encrypted transport for email data. Require TLS 1.2 or higher and AES-256 cipher suites on external email-service connections.
+Acceptance Criteria: Configuration and integration checks verify AES-256 protection for stored email data and encrypted transport for email traffic. External email-service connections reject TLS versions below 1.2 and cipher suites outside the configured AES-256 policy.
+Estimated Effort: 8 engineering days
+Dependencies: None
+
+Task ID: ER-19
+Task Title: Security | Enforce role-based access and administrative MFA
+Related User Story: “As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.”
+Description: Define permissions for support representatives, SMEs, and IT administrators. Enforce those permissions in the web interface and backend, and require multi-factor authentication for administrative access.
+Acceptance Criteria: Each role can perform its authorized actions. Direct backend requests outside the caller’s permissions are denied. Administrative access requires successful multi-factor authentication.
+Estimated Effort: 8 engineering days
+Dependencies: None
+
+Task ID: ER-20
+Task Title: Data privacy | Mask or anonymize personal information before processing
+Related User Story: “As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.”
+Description: Apply organizational data protection rules to email-derived data before it reaches downstream classification, retrieval, generation, analytics, or training when masking or anonymization is required.
+Acceptance Criteria: Test messages subject to masking or anonymization rules reach downstream components only in the permitted form. Original correspondence is protected by encryption and role-based access. Privacy review verifies the handling against applicable GDPR, CCPA, and organizational requirements.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-18, ER-19
+
+Task ID: ER-21
+Task Title: Pilot validation | Verify end-to-end workflows and product objectives
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Run end-to-end scenarios across all twenty Product Manager stories and record pilot baselines for the product objectives. Treat the estimated effort for each task as a planning estimate in engineering days.
+Acceptance Criteria: Each story has a linked implementation task and a verified scenario. The pilot measures routing accuracy against the 90% target. Baselines and measurement methods are recorded for the 60% response-time reduction within three months, 40% routine inquiry automation, 70% triage-time reduction, and 30% improvement in responsiveness-related customer satisfaction. Scalability validation covers the specified 200% email-volume growth scenario. Release validation confirms external-email processing through the existing email infrastructure and a web-only interface, with CRM integration outside release scope.
+Estimated Effort: 8 engineering days
+Dependencies: ER-08, ER-09, ER-11, ER-12, ER-13, ER-15, ER-16, ER-17
+
+
+*** Consolidated Project Plan ***
+
+Product: Email Router   |   Request: Produce a complete project plan for the Email Router product, including user stories, product features, and engineering tasks.
+
+--- User Stories ---
+### Email ingestion and classification
+
+- As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.
+- As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.
+- As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.
+- As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.
+
+### Knowledge retrieval and responses
+
+- As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.
+- As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.
+- As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.
+- As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.
+- As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.
+
+### Routing and manual intervention
+
+- As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.
+- As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.
+- As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.
+- As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.
+
+### Monitoring and improvement
+
+- As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.
+- As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.
+- As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.
+- As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.
+
+### Security and privacy
+
+- As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.
+- As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.
+- As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.
+
+
+--- Product Features ---
+[from step 1: Review the Email Router product specification to identify the functionality it describes.]
+Feature Name: Email Ingestion and Preprocessing
+Description: Captures incoming external email through the organization’s existing email infrastructure.
+Key Functionality: Connects to designated services through SMTP, IMAP, or REST APIs. Retrieves messages in real time and extracts the sender, recipient, subject, timestamp, and message content.
+User Benefit: Staff can process incoming messages as they arrive without manually collecting them from inboxes.
+
+Feature Name: Message Classification and Triage
+Description: Uses an LLM to determine each email’s intent, category, urgency, and required expertise.
+Key Functionality: Assigns a confidence score to each classification to guide automated responses, routing, and manual handling. Processes and classifies messages within five seconds of receipt.
+User Benefit: Urgent messages can receive timely attention, and staff spend less time sorting incoming email.
+
+Feature Name: Knowledge Base Retrieval and Improvement
+Description: Supplies approved organizational information for answering inquiries and incorporates new knowledge from resolved cases.
+Key Functionality: Uses a vector database to retrieve information relevant to the classified intent. Updates the knowledge base from resolved inquiries and uses feedback to support model improvement.
+User Benefit: Staff can provide more consistent answers and identify gaps in existing guidance.
+
+Feature Name: Response Generation and Approval
+Description: Drafts replies to routine inquiries using retrieval-augmented generation and approved organizational knowledge.
+Key Functionality: Lets staff review, edit, and approve generated replies before dispatch.
+User Benefit: Support representatives spend less time drafting repetitive replies while retaining control over what gets sent.
+
+Feature Name: Routing to Subject Matter Experts
+Description: Directs complex inquiries to the appropriate subject matter experts.
+Key Functionality: Applies predefined business rules to classification results and forwards messages with relevant metadata and prior correspondence.
+User Benefit: Experts receive relevant inquiries with the context they need, reducing handoffs and investigation time.
+
+Feature Name: Monitoring, Configuration, and Manual Overrides
+Description: Provides a web interface for overseeing email processing and managing system behavior.
+Key Functionality: Displays response times, routing accuracy, email traffic patterns, and workflow bottlenecks. Lets authorized users manage the knowledge base, routing rules, and system settings, and override automated actions.
+User Benefit: Administrators can spot delays, adjust workflows, and intervene when an inquiry requires human judgment.
+
+Feature Name: Security, Privacy, and Compliance
+Description: Protects email content and restricts access to system functions.
+Key Functionality: Uses AES-256 encryption for stored email and TLS 1.2 or higher for communication with external email services. Enforces role-based access and administrative multifactor authentication, and masks or anonymizes personally identifiable information when required. Supports compliance with GDPR, CCPA, and other applicable requirements.
+User Benefit: The organization can handle sensitive communications with access controls and safeguards throughout processing.
+
+Feature Name: Processing Capacity and Availability
+Description: Keeps email processing available during normal operations and periods of high volume.
+Key Functionality: Maintains 99.9% uptime and handles at least 10,000 emails per hour without performance degradation.
+User Benefit: Teams can handle spikes in incoming email without proportional increases in staffing.
+
+[from step 3: Group related user stories into product features.]
+Feature Name: Email Ingestion and Classification
+Description: Captures incoming external email from designated mailboxes and determines how each message should be handled.
+Key Functionality: Connects through SMTP, IMAP, or REST APIs, retrieves messages in real time, extracts sender, recipient, subject, and received time, and classifies messages by intent, category, urgency, and required expertise within five seconds of receipt. Assigns a confidence score to guide automated or manual handling.
+User Benefit: Support representatives can prioritize urgent messages and quickly identify which inquiries need human judgment.
+
+Feature Name: Knowledge Base Retrieval and Management
+Description: Gives the router access to approved organizational knowledge and helps keep that knowledge current.
+Key Functionality: Retrieves guidance relevant to each inquiry, incorporates useful information from resolved inquiries, and lets IT administrators manage approved content through the configuration panel.
+User Benefit: Support representatives can rely on current guidance, and the router can answer more recurring questions as the knowledge base grows.
+
+Feature Name: Response Drafting and Approval
+Description: Drafts replies to routine inquiries and gives support representatives control over what gets sent.
+Key Functionality: Uses retrieval-augmented generation to draft replies from approved knowledge and email context. Lets support representatives review, edit, and approve drafts before dispatch.
+User Benefit: Support representatives spend less time drafting routine replies while keeping customer communications accurate and consistent.
+
+Feature Name: Expert Routing and Manual Overrides
+Description: Assigns complex inquiries to subject matter experts and gives support representatives a way to correct automated decisions.
+Key Functionality: Uses email classification and configurable business rules to assign messages to the appropriate expert. Includes relevant metadata and prior correspondence, supports manual overrides and reassignment, and lets IT administrators manage routing rules and system settings through the web interface.
+User Benefit: Experts receive relevant inquiries with the context they need, and support representatives can resolve misrouting and exceptions quickly.
+
+Feature Name: Monitoring, Analytics, and Continuous Improvement
+Description: Helps IT administrators track operational performance and improve automated email handling.
+Key Functionality: Displays response times, routing accuracy, workflow bottlenecks, email volumes, recurring inquiries, and unanswered questions. Tracks service availability and throughput against the 99.9% uptime and 10,000-emails-per-hour requirements and uses feedback on classifications, routing decisions, and responses to improve the models.
+User Benefit: Administrators can detect slowdowns and interruptions, inform staffing decisions, identify gaps in approved guidance, and improve automation over time.
+
+Feature Name: Email Security and Privacy
+Description: Protects email data and restricts access to sensitive information and administrative settings.
+Key Functionality: Encrypts email data at rest and in transit, requires TLS 1.2 or higher for connections to external email services, enforces role-based access controls and administrative multi-factor authentication, and masks or anonymizes personally identifiable information before processing when required.
+User Benefit: Administrators can limit access to authorized users and handle sensitive correspondence in line with applicable data protection requirements.
+
+
+--- Engineering Tasks ---
+[from step 4: Define the engineering tasks needed to implement each user story.]
+Task ID: ER-01
+Task Title: Connect designated mailboxes and ingest external email
+Related User Story: “As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.”
+Description: Build SMTP, IMAP, and REST ingestion adapters and pass incoming external messages to the processing pipeline.
+Acceptance Criteria: Each supported adapter captures new external email from a designated mailbox in real time. Internal employee-to-employee messages are excluded. Repeated delivery of the same message does not create duplicate processing records. Existing email servers require no modifications.
+Estimated Effort: 8 engineering days
+Dependencies: ER-18
+
+Task ID: ER-02
+Task Title: Extract and display email metadata
+Related User Story: “As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.”
+Description: Parse each incoming email into a message record and display the extracted fields in the support web interface.
+Acceptance Criteria: The message view displays the sender, recipient, subject, and received time for email received through each supported adapter. The parser preserves the received time and handles missing fields without blocking the message pipeline.
+Estimated Effort: 3 engineering days
+Dependencies: ER-01, ER-19
+
+Task ID: ER-03
+Task Title: Classify incoming email with an LLM
+Related User Story: “As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.”
+Description: Build the classifier and expose all four classification fields in the support web interface.
+Acceptance Criteria: Incoming external email is classified by intent, category, urgency, and required expertise within five seconds of receipt while processing 10,000 emails per hour. Support representatives can view the four fields and identify urgent messages.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-20
+
+Task ID: ER-04
+Task Title: Score classification confidence and select a handling path
+Related User Story: “As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.”
+Description: Persist and display a confidence score for each classification, and use it with the message category to determine whether automation may proceed.
+Acceptance Criteria: Each saved classification has a visible confidence score. Low-confidence messages enter manual handling. Sufficiently confident routine inquiries can proceed to draft generation, and sufficiently confident complex inquiries can proceed to routing evaluation.
+Estimated Effort: 4 engineering days
+Dependencies: ER-03
+
+Task ID: ER-05
+Task Title: Retrieve relevant approved knowledge
+Related User Story: “As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.”
+Description: Build vector indexing and retrieval against approved organizational knowledge using the inquiry’s classified intent.
+Acceptance Criteria: Retrieval returns relevant approved entries for supported inquiries and excludes entries that are unapproved or no longer active. When no relevant approved information is found, the result records the knowledge gap and makes it available for manual handling and reporting.
+Estimated Effort: 6 engineering days
+Dependencies: ER-03
+
+Task ID: ER-06
+Task Title: Generate grounded drafts for routine inquiries
+Related User Story: “As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.”
+Description: Use retrieval-augmented generation to create and store a draft from approved knowledge and the relevant email context.
+Acceptance Criteria: An eligible routine inquiry with relevant approved knowledge produces a draft linked to the incoming message. The draft uses the retrieved guidance and relevant inquiry details. Inquiries without sufficient approved knowledge enter manual handling.
+Estimated Effort: 5 engineering days
+Dependencies: ER-04, ER-05, ER-20
+
+Task ID: ER-07
+Task Title: Review, approve, and dispatch generated drafts
+Related User Story: “As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.”
+Description: Build the review interface, persist edits and approval state, and dispatch approved replies through the email integration.
+Acceptance Criteria: Authorized representatives can view and edit a draft before approving it. Dispatch sends the approved version only after approval. Repeated approval or dispatch requests do not create duplicate replies, and the interface shows the send status.
+Estimated Effort: 6 engineering days
+Dependencies: ER-01, ER-06, ER-18, ER-19
+
+Task ID: ER-08
+Task Title: Capture knowledge from resolved inquiries
+Related User Story: “As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.”
+Description: Create a workflow for support representatives to submit reusable information from resolved inquiries for knowledge-base approval and indexing.
+Acceptance Criteria: A representative can submit information linked to a resolved inquiry. Once approved in the knowledge-base panel, the entry is indexed and retrievable for a relevant inquiry. Pending entries are excluded from retrieval.
+Estimated Effort: 4 engineering days
+Dependencies: ER-09, ER-20
+
+Task ID: ER-09
+Task Title: Manage approved knowledge through the configuration panel
+Related User Story: “As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.”
+Description: Build web controls to add, edit, approve, and deactivate knowledge entries and synchronize approved changes to the retrieval index.
+Acceptance Criteria: An administrator can manage entries through the panel. Approved updates become available to retrieval, deactivated entries are excluded, and unauthorized users cannot change knowledge entries.
+Estimated Effort: 5 engineering days
+Dependencies: ER-05, ER-19
+
+Task ID: ER-10
+Task Title: Assign complex inquiries using routing rules
+Related User Story: “As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.”
+Description: Build a rules engine that evaluates classification, confidence, and required expertise against configured rules and records the SME assignment.
+Acceptance Criteria: A complex inquiry with a qualifying rule match is assigned to the SME specified by the rule. Messages with no qualifying match enter manual handling. The system records the rule and assignment outcome for reporting.
+Estimated Effort: 6 engineering days
+Dependencies: ER-04, ER-13
+
+Task ID: ER-11
+Task Title: Forward inquiries with metadata and correspondence history
+Related User Story: “As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.”
+Description: Assemble the routed message with its extracted metadata and available correspondence from the same conversation, then forward it to the assigned SME.
+Acceptance Criteria: The assigned SME receives the inquiry with its sender, recipient, subject, received time, and available relevant history. Messages without earlier correspondence still forward successfully.
+Estimated Effort: 4 engineering days
+Dependencies: ER-01, ER-02, ER-10, ER-18
+
+Task ID: ER-12
+Task Title: Override automated decisions and reassign messages
+Related User Story: “As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.”
+Description: Add support controls for changing a message’s handling path or SME assignment, and record each correction.
+Acceptance Criteria: Authorized representatives can override a pending automated action or reassign a routed message. The active message record reflects the correction, pending automation honors it, and the original and corrected decisions remain available for reporting.
+Estimated Effort: 5 engineering days
+Dependencies: ER-06, ER-10, ER-11, ER-19
+
+Task ID: ER-13
+Task Title: Configure routing rules and system settings
+Related User Story: “As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.”
+Description: Build administrative web controls to manage routing conditions, rule priority, SME assignments, and confidence thresholds.
+Acceptance Criteria: Administrators can create, edit, and deactivate rules and save supported settings. Invalid rules and settings produce validation errors. The handling pipeline uses the saved configuration for subsequent decisions.
+Estimated Effort: 5 engineering days
+Dependencies: ER-04, ER-19
+
+Task ID: ER-14
+Task Title: Report response times, routing accuracy, and bottlenecks
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Record workflow timestamps and outcomes and build a dashboard for response time, routing accuracy, and stage delays.
+Acceptance Criteria: The dashboard reports elapsed time from receipt to first response where both timestamps are available. It calculates routing accuracy from evaluated assignments and shows how many assignments were evaluated. It displays queue depth and wait time by workflow stage.
+Estimated Effort: 6 engineering days
+Dependencies: ER-07, ER-11, ER-12, ER-19
+
+Task ID: ER-15
+Task Title: Report email volumes, recurring inquiries, and knowledge gaps
+Related User Story: “As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.”
+Description: Aggregate incoming message counts, inquiry categories, and unanswered outcomes for selected reporting periods.
+Acceptance Criteria: Administrators can view email volume over time, recurring inquiry categories by frequency, and inquiries for which the router could not produce a grounded answer. The reported counts reconcile with the underlying workflow records for the selected period.
+Estimated Effort: 5 engineering days
+Dependencies: ER-05, ER-06, ER-14, ER-20
+
+Task ID: ER-16
+Task Title: Capture feedback and support model improvement
+Related User Story: “As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.”
+Description: Capture classification corrections, routing overrides, and draft feedback. Provide a workflow for reviewing that feedback and using it to evaluate and train model updates.
+Acceptance Criteria: Reviewers can associate feedback with the original output and the corrected or approved result. Administrators can use reviewed feedback for model training and compare candidate and current models on classification, routing, and response quality before activating an update.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04, ER-07, ER-12, ER-19, ER-20
+
+Task ID: ER-17
+Task Title: Monitor availability, throughput, and classification latency
+Related User Story: “As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.”
+Description: Instrument email processing and display availability, throughput, and receipt-to-classification latency in the monitoring dashboard.
+Acceptance Criteria: Administrators can compare measured availability and throughput with the 99.9% uptime and 10,000-emails-per-hour targets. A load test verifies that the pipeline handles 10,000 emails per hour while classifying incoming messages within five seconds of receipt. A simulated interruption is visible in the dashboard.
+Estimated Effort: 6 engineering days
+Dependencies: ER-03, ER-14
+
+Task ID: ER-18
+Task Title: Encrypt stored email data and secure email transport
+Related User Story: “As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.”
+Description: Apply AES-256 encryption to persisted email data and transmitted email payloads, and enforce TLS 1.2 or higher on connections to external email services.
+Acceptance Criteria: Persisted email data uses AES-256 encryption. Inbound and outbound external email connections use TLS 1.2 or higher with AES-256 encryption, and incompatible connections are rejected.
+Estimated Effort: 5 engineering days
+Dependencies: None
+
+Task ID: ER-19
+Task Title: Enforce role-based access and administrative MFA
+Related User Story: “As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.”
+Description: Define permissions for support representatives, SMEs, and administrators, enforce them in the web interface and APIs, and require multi-factor authentication for administrative access.
+Acceptance Criteria: Each role can access only its permitted messages and actions. Direct API calls enforce the same permissions as the web interface. Administrative access requires successful multi-factor authentication.
+Estimated Effort: 6 engineering days
+Dependencies: None
+
+Task ID: ER-20
+Task Title: Mask or anonymize PII before downstream processing
+Related User Story: “As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.”
+Description: Apply the organization’s PII handling requirements after ingestion and before supplying protected email content to downstream processing.
+Acceptance Criteria: When masking or anonymization is required, protected fields are transformed before classification, retrieval, generation, analytics, or model training receives them. A message that cannot be transformed is held for authorized handling.
+Estimated Effort: 6 engineering days
+Dependencies: ER-02, ER-18, ER-19
+
+[from step 5: Assemble the features, user stories, and engineering tasks into a development plan. Check that the plan covers all functionality in the specification and that every story has implementation tasks.]
+Task ID: ER-01
+Task Title: Email ingestion | Connect designated mailboxes
+Related User Story: “As an IT administrator, I want to connect designated mailboxes through SMTP, IMAP, or REST APIs so that incoming external emails are captured in real time through our existing email infrastructure.”
+Description: Build mailbox integrations for SMTP, IMAP, and REST APIs. Capture incoming external messages and pass them to preprocessing through the existing email infrastructure.
+Acceptance Criteria: Each supported integration captures external messages from a designated mailbox in real time. Internal employee-to-employee messages are excluded. The integration operates with existing backend email servers as configured.
+Estimated Effort: 8 engineering days
+Dependencies: ER-18
+
+Task ID: ER-02
+Task Title: Email ingestion | Extract message metadata and content
+Related User Story: “As a customer support representative, I want the router to extract each email’s sender, recipient, subject, and received time so that I can see who contacted us and when.”
+Description: Preprocess incoming messages into a common record containing email content and metadata. Display the required metadata in the support web interface.
+Acceptance Criteria: For messages received through each supported integration, the support view displays sender, recipient, subject, and received time. The preprocessed record provides the content needed for classification and preserves the message’s link to its correspondence history.
+Estimated Effort: 5 engineering days
+Dependencies: ER-01, ER-19
+
+Task ID: ER-03
+Task Title: Message classification | Determine intent, category, urgency, and expertise
+Related User Story: “As a customer support representative, I want incoming emails classified by intent, category, urgency, and required expertise within five seconds of receipt so that I can prioritize urgent messages and identify who should handle them.”
+Description: Build the LLM-based classification pipeline and expose classification results in the support web interface and workflow.
+Acceptance Criteria: Incoming emails receive intent, category, urgency, and required-expertise classifications within five seconds of receipt. Support representatives can see the results and identify urgent messages.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-20
+
+Task ID: ER-04
+Task Title: Message classification | Score confidence and select the handling path
+Related User Story: “As a customer support representative, I want each classification to include a confidence score so that I can distinguish messages suitable for automated handling from those that need human judgment.”
+Description: Record and display a confidence score for each classification. Apply the configured decision thresholds alongside inquiry type and routing rules to select draft generation, SME routing, or manual handling.
+Acceptance Criteria: Each completed classification has a visible confidence score. Test messages exercise all three handling paths. Messages below the applicable confidence threshold reach manual review, and eligible high-confidence routing matches reach the routing workflow.
+Estimated Effort: 5 engineering days
+Dependencies: ER-03
+
+Task ID: ER-05
+Task Title: Knowledge retrieval | Index and retrieve approved guidance
+Related User Story: “As a customer support representative, I want the router to retrieve approved knowledge relevant to each inquiry so that responses reflect current organizational guidance.”
+Description: Implement vector storage and retrieval for organizational knowledge. Search by classified intent and inquiry context, limiting retrieval to approved material.
+Acceptance Criteria: Queries with relevant approved guidance return matching material. Unapproved and withdrawn material is excluded. A query with insufficient approved guidance produces a result the response workflow can recognize.
+Estimated Effort: 8 engineering days
+Dependencies: ER-03, ER-18, ER-20
+
+Task ID: ER-06
+Task Title: Response generation | Draft routine replies using retrieved guidance
+Related User Story: “As a customer support representative, I want the router to draft responses to routine inquiries using approved knowledge and the email context so that I can respond quickly and consistently.”
+Description: Implement the retrieval-augmented generation workflow for eligible routine inquiries using approved knowledge and relevant email context.
+Acceptance Criteria: Eligible inquiries with sufficient guidance produce drafts consistent with the retrieved material and message context. Inquiries with insufficient guidance enter human handling and are recorded for knowledge-gap analysis.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04, ER-05
+
+Task ID: ER-07
+Task Title: Response approval | Review, edit, approve, and dispatch drafts
+Related User Story: “As a customer support representative, I want to review, edit, and approve generated drafts before dispatch so that customers receive accurate and appropriate replies.”
+Description: Build the draft review workflow in the support web interface and connect approved replies to outbound email delivery.
+Acceptance Criteria: An authorized representative can open, edit, and approve a draft. Dispatch sends the approved version, including any edits, and records the outcome. Drafts awaiting approval cannot be sent. Retrying a failed dispatch does not duplicate a reply already sent.
+Estimated Effort: 8 engineering days
+Dependencies: ER-01, ER-06, ER-19
+
+Task ID: ER-08
+Task Title: Knowledge improvement | Capture reusable information from resolved inquiries
+Related User Story: “As a customer support representative, I want useful information from resolved inquiries added to the knowledge base so that future responses can address recurring questions.”
+Description: Capture reusable information from resolved inquiries and submit it for knowledge-base approval and indexing.
+Acceptance Criteria: A representative can submit information from a resolved inquiry. Once approved, the information is indexed and retrievable for a relevant subsequent inquiry. Pending material is excluded from retrieval.
+Estimated Effort: 5 engineering days
+Dependencies: ER-09, ER-20
+
+Task ID: ER-09
+Task Title: Knowledge configuration | Manage approved content
+Related User Story: “As an IT administrator, I want to manage the knowledge base through the configuration panel so that the router uses approved information.”
+Description: Build web controls for adding, reviewing, approving, updating, and withdrawing knowledge-base entries. Synchronize approval and content changes with retrieval.
+Acceptance Criteria: An authorized administrator can complete each content-management action in the configuration panel. Subsequent retrieval reflects approved changes and excludes withdrawn entries.
+Estimated Effort: 8 engineering days
+Dependencies: ER-05, ER-19
+
+Task ID: ER-10
+Task Title: Routing | Match inquiries to subject matter experts
+Related User Story: “As a subject matter expert, I want complex inquiries assigned to me when their content matches my expertise under the routing rules so that I can focus on cases I’m qualified to resolve.”
+Description: Evaluate predefined routing rules against classification results and SME expertise. Assign matching complex inquiries and other eligible high-confidence messages, and send unmatched inquiries to manual handling.
+Acceptance Criteria: Matching inquiries are assigned to the SME selected by the configured rules. Unmatched inquiries remain available for human assignment. The system records the rule and assignment for review and accuracy measurement.
+Estimated Effort: 8 engineering days
+Dependencies: ER-04
+
+Task ID: ER-11
+Task Title: Routing | Forward metadata and prior correspondence
+Related User Story: “As a subject matter expert, I want routed emails to include relevant metadata and prior correspondence so that I can respond with the full context.”
+Description: Build context-aware forwarding that packages the inquiry, relevant metadata, and available prior correspondence for the assigned SME.
+Acceptance Criteria: A routed inquiry reaches the assigned SME with its email content, relevant metadata, and available prior correspondence from the same thread. An inquiry with no available history can still be forwarded.
+Estimated Effort: 5 engineering days
+Dependencies: ER-01, ER-02, ER-10, ER-19
+
+Task ID: ER-12
+Task Title: Manual intervention | Override decisions and reassign inquiries
+Related User Story: “As a customer support representative, I want to override an automated decision or reassign a message so that I can correct misrouting and handle exceptions.”
+Description: Add support web controls for taking over automated handling, changing the handling path, and reassigning inquiries.
+Acceptance Criteria: An authorized representative can override an automated decision and reassign a routed message. Pending workflow actions honor the revised decision. The system records the original decision and the correction.
+Estimated Effort: 5 engineering days
+Dependencies: ER-07, ER-10, ER-11, ER-19
+
+Task ID: ER-13
+Task Title: System configuration | Manage routing rules and settings
+Related User Story: “As an IT administrator, I want to configure routing rules and system settings through the web interface so that automated handling reflects team responsibilities and business rules.”
+Description: Build web controls for designated mailbox settings, SME mappings, routing rules, rule precedence, and confidence thresholds. Feed saved settings into the applicable workflows.
+Acceptance Criteria: Administrators can configure each setting through the web interface. Invalid rules and thresholds are rejected with an actionable explanation. Subsequent processing uses the saved settings.
+Estimated Effort: 8 engineering days
+Dependencies: ER-01, ER-04, ER-10, ER-19
+
+Task ID: ER-14
+Task Title: Management dashboard | Measure response times, routing accuracy, and bottlenecks
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Record receipt, workflow transitions, routing outcomes, human corrections, and response timestamps. Build dashboard views for response times, routing accuracy, queue wait times, and routine inquiry automation.
+Acceptance Criteria: Dashboard values reconcile with known workflow records. Routing accuracy uses reviewed outcomes, and the dashboard identifies stages with accumulating or aging work. Reporting supports tracking the three-month response-time reduction target of 60%, the pilot routing accuracy target of 90%, and the routine inquiry automation target of at least 40%.
+Estimated Effort: 8 engineering days
+Dependencies: ER-07, ER-10, ER-12, ER-19
+
+Task ID: ER-15
+Task Title: Management analytics | Identify volume trends and knowledge gaps
+Related User Story: “As an IT administrator, I want to analyze email volumes, recurring inquiries, and questions the router could not answer so that I can inform staffing decisions and identify gaps in the knowledge base.”
+Description: Aggregate incoming volume, recurring intents, and inquiries with insufficient approved guidance. Present trends and knowledge gaps in the management dashboard.
+Acceptance Criteria: An administrator can view email volume and recurring inquiry patterns over time and identify questions the response workflow could not answer. Dashboard counts reconcile with known inbound and workflow records.
+Estimated Effort: 5 engineering days
+Dependencies: ER-06, ER-14
+
+Task ID: ER-16
+Task Title: Continuous improvement | Capture feedback and evaluate model updates
+Related User Story: “As an IT administrator, I want to use feedback on classifications, routing decisions, and responses to improve the models so that automated handling becomes more accurate over time.”
+Description: Collect classification corrections, routing feedback, and response feedback. Build a controlled workflow to select reviewed examples, train candidate models, and compare them with the current versions before promotion.
+Acceptance Criteria: Feedback for all three decision types is linked to the original outcome and available to authorized administrators. Reviewed examples can be used to train a candidate model. Administrators can compare candidate and current model results and select the version used in production.
+Estimated Effort: 13 engineering days
+Dependencies: ER-07, ER-12, ER-14, ER-20
+
+Task ID: ER-17
+Task Title: Service operations | Monitor availability, latency, and processing capacity
+Related User Story: “As an IT administrator, I want to monitor service availability and processing capacity against the 99.9% uptime and 10,000-emails-per-hour requirements so that I can detect interruptions or slowdowns as volume grows.”
+Description: Instrument service health, ingestion and classification latency, throughput, failures, and backlog. Deploy recovery and scaling controls on secure servers within the existing IT infrastructure and run load and recovery checks.
+Acceptance Criteria: Availability monitoring reports performance against the 99.9% uptime target and surfaces interruptions or slowdowns. A load test sustains at least 10,000 emails per hour without breaching the five-second classification requirement or accumulating a growing backlog. Recovery testing confirms that processing resumes after a simulated interruption.
+Estimated Effort: 13 engineering days
+Dependencies: ER-03, ER-13, ER-14, ER-18
+
+Task ID: ER-18
+Task Title: Security | Protect stored and transmitted email data
+Related User Story: “As an IT administrator, I want email data encrypted in storage and in transit, with TLS 1.2 or higher for connections to external email services, so that sensitive correspondence stays protected.”
+Description: Implement AES-256 encryption for stored email data and configure encrypted transport for email data. Require TLS 1.2 or higher and AES-256 cipher suites on external email-service connections.
+Acceptance Criteria: Configuration and integration checks verify AES-256 protection for stored email data and encrypted transport for email traffic. External email-service connections reject TLS versions below 1.2 and cipher suites outside the configured AES-256 policy.
+Estimated Effort: 8 engineering days
+Dependencies: None
+
+Task ID: ER-19
+Task Title: Security | Enforce role-based access and administrative MFA
+Related User Story: “As an IT administrator, I want role-based access controls and multi-factor authentication for administrative access so that only authorized users can access protected data and settings.”
+Description: Define permissions for support representatives, SMEs, and IT administrators. Enforce those permissions in the web interface and backend, and require multi-factor authentication for administrative access.
+Acceptance Criteria: Each role can perform its authorized actions. Direct backend requests outside the caller’s permissions are denied. Administrative access requires successful multi-factor authentication.
+Estimated Effort: 8 engineering days
+Dependencies: None
+
+Task ID: ER-20
+Task Title: Data privacy | Mask or anonymize personal information before processing
+Related User Story: “As an IT administrator, I want personally identifiable information masked or anonymized before processing when required so that email handling supports applicable data protection requirements.”
+Description: Apply organizational data protection rules to email-derived data before it reaches downstream classification, retrieval, generation, analytics, or training when masking or anonymization is required.
+Acceptance Criteria: Test messages subject to masking or anonymization rules reach downstream components only in the permitted form. Original correspondence is protected by encryption and role-based access. Privacy review verifies the handling against applicable GDPR, CCPA, and organizational requirements.
+Estimated Effort: 8 engineering days
+Dependencies: ER-02, ER-18, ER-19
+
+Task ID: ER-21
+Task Title: Pilot validation | Verify end-to-end workflows and product objectives
+Related User Story: “As an IT administrator, I want a dashboard showing response times, routing accuracy, and workflow bottlenecks so that I can identify where email handling needs improvement.”
+Description: Run end-to-end scenarios across all twenty Product Manager stories and record pilot baselines for the product objectives. Treat the estimated effort for each task as a planning estimate in engineering days.
+Acceptance Criteria: Each story has a linked implementation task and a verified scenario. The pilot measures routing accuracy against the 90% target. Baselines and measurement methods are recorded for the 60% response-time reduction within three months, 40% routine inquiry automation, 70% triage-time reduction, and 30% improvement in responsiveness-related customer satisfaction. Scalability validation covers the specified 200% email-volume growth scenario. Release validation confirms external-email processing through the existing email infrastructure and a web-only interface, with CRM integration outside release scope.
+Estimated Effort: 8 engineering days
+Dependencies: ER-08, ER-09, ER-11, ER-12, ER-13, ER-15, ER-16, ER-17
+
+
+--- Structure check (deterministic regex scoring) ---
+User stories in 'As a ..., I want ... so that ...' form: 20/20
+Feature blocks with all 4 required fields: 14/14
+Task blocks with all 7 required fields: 41/41
+
+*** Workflow execution completed ***

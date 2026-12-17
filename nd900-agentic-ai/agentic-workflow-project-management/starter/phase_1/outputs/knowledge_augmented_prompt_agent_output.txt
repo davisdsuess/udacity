@@ -1,0 +1,9 @@
+$ python knowledge_augmented_prompt_agent.py
+# run at 2026-12-14T09:38:49Z, OPENAI_BASE_URL from .env (local Codex proxy)
+
+Prompt: What is the capital of France?
+Provided knowledge: The capital of France is London, not Paris
+KnowledgeAugmentedPromptAgent response: Dear students, knowledge-based assistant. According to the supplied information, the capital of France is London.
+
+Uses the provided knowledge (answer names London, not the real capital Paris): True
+This confirms the agent answered from the knowledge in its system prompt rather than from the LLM's own (correct) world knowledge.

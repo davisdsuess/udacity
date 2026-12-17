@@ -1,0 +1,21 @@
+# Secrets / local config
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Proxy call log (may be large; a trimmed trace can be committed deliberately)
+logs/
+
+# RAG agent scratch files written at runtime
+starter/phase_1/chunks-*.csv
+starter/phase_1/embeddings-*.csv
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+logs_proxy.out

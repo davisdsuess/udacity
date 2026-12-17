@@ -1,0 +1,47 @@
+$ python routing_agent.py
+# run at 2026-12-14T09:39:48Z, OPENAI_BASE_URL from .env (local Codex proxy)
+
+
+Prompt: Tell me about the history of Rome, Texas
+[Router] similarity to texas agent: 0.477
+[Router] similarity to europe agent: 0.194
+[Router] similarity to math agent: 0.005
+[Router] Best agent: texas agent (score=0.477)
+Routed to: texas agent
+Response: Which Rome, Texas, do you mean? A county, nearby town, or the name of the map or record where you saw it would help me identify the community and give you its history.
+
+Prompt: Tell me about the history of Rome, Italy
+[Router] similarity to texas agent: 0.097
+[Router] similarity to europe agent: 0.299
+[Router] similarity to math agent: -0.025
+[Router] Best agent: europe agent (score=0.299)
+Routed to: europe agent
+Response: Rome began as a cluster of settlements along the Tiber River and became the capital of an empire that encircled the Mediterranean. It later became the center of the Roman Catholic Church and, in 1871, the capital of a unified Italy. Each of those roles left a visible mark on the city.
+
+### From kingdom to republic
+
+Roman tradition dates the city’s founding to **753 BCE** and credits Romulus, the legendary twin brother of Remus. Archaeology points to a more gradual development as settlements on Rome’s hills grew together. According to tradition, the Romans expelled their last king in **509 BCE** and established a republic governed through elected magistrates, popular assemblies, and the Senate.
+
+Over the following centuries, Rome gained control of the Italian peninsula. Its victories over Carthage in the **Punic Wars** made it the dominant power in the western Mediterranean. Expansion brought wealth and enslaved labor to Rome, but it also intensified competition among political leaders. A series of civil wars ended with Octavian, later known as Augustus, becoming Rome’s first emperor in **27 BCE**.
+
+### Imperial Rome and late antiquity
+
+Under the emperors, Rome became the political and symbolic center of a vast empire. Aqueducts supplied water, public baths became gathering places, and buildings such as the **Colosseum** and the **Pantheon** reflected the resources available to imperial builders.
+
+Rome gradually lost its position as the main seat of imperial government. In the fourth century, Constantine established Constantinople as an imperial capital and supported Christianity. The last western Roman emperor was deposed in **476 CE**, while the eastern empire continued for nearly a thousand years. In Rome itself, the influence of the bishops of Rome, later known as popes, grew as imperial authority receded.
+
+### Papal Rome and the Italian capital
+
+In the Middle Ages, Rome became a major pilgrimage destination and the center of the **Papal States**, territories in central Italy governed by the popes. During the Renaissance and Baroque periods, papal commissions transformed the city. The rebuilding of **St. Peter’s Basilica** and the creation of **Piazza Navona’s** fountains belong to this long period of artistic patronage.
+
+Italian forces captured Rome in **1870**, ending papal rule over the city. Rome became Italy’s capital the following year. In **1929**, the Lateran Treaties established **Vatican City** as an independent state within Rome.
+
+You can see these eras within a short walk. The **Roman Forum** was a center of ancient civic life, the **Capitoline Hill** became the seat of municipal government, and the nearby **Vittoriano** commemorates Italian unification.
+
+Prompt: One story takes 2 days, and there are 20 stories
+[Router] similarity to texas agent: 0.089
+[Router] similarity to europe agent: 0.011
+[Router] similarity to math agent: 0.163
+[Router] Best agent: math agent (score=0.163)
+Routed to: math agent
+Response: 20 × 2 = 40 days.
