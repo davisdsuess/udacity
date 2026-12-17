@@ -1,0 +1,74 @@
+# NASA Mission Intelligence - evaluation dataset
+#
+# Used by batch_evaluate.py (and for manual testing in chat.py).
+# One block per question, blocks separated by a blank line. Keys:
+#   ID        unique id
+#   CATEGORY  overview | emergency | disaster analysis | crew | technical | timeline
+#   MISSION   apollo_11 | apollo_13 | challenger | all  (used as retrieval filter)
+#   QUESTION  the question asked to the system
+#   EXPECTED  the answer the system should give (used as RAGAS reference for BLEU/ROUGE)
+#   EVIDENCE  where the expected answer is stated in data_text/
+# Every expected answer is taken from the documents in data_text/, not from memory.
+
+ID: q01
+CATEGORY: overview
+MISSION: apollo_11
+QUESTION: What was the purpose of the Apollo 11 mission?
+EXPECTED: The purpose of Apollo 11 was to land men on the lunar surface and to return them safely to Earth. The landing met the national commitment made on May 25, 1961 to land men on the Moon before the end of the decade.
+EVIDENCE: apollo11/NASA_NTRS_Archive_19710015566 (NASA SP-238 Apollo 11 Mission Report, Preface and Section 1 Summary)
+
+ID: q02
+CATEGORY: crew
+MISSION: apollo_11
+QUESTION: Who were the members of the Apollo 11 crew and what were their roles?
+EXPECTED: Neil A. Armstrong was the Commander, Michael Collins the Command Module Pilot, and Edwin E. "Buzz" Aldrin, Jr. the Lunar Module Pilot.
+EVIDENCE: apollo11/NASA_NTRS_Archive_19710015566 (Section 1 Summary)
+
+ID: q03
+CATEGORY: timeline
+MISSION: apollo_11
+QUESTION: When did the Apollo 11 lunar module land on the Moon, and where?
+EXPECTED: The lunar module landed in the Sea of Tranquility at 102:45:40 ground elapsed time on July 20, 1969, about 1100 feet downrange of the planned landing point; Armstrong then reported "Houston, Tranquility Base here. The Eagle has landed."
+EVIDENCE: apollo11/NASA_NTRS_Archive_19710015566 (Section 1 Summary); apollo11/a11transcript_tec (GET 04 06 46 04)
+
+ID: q04
+CATEGORY: technical
+MISSION: apollo_11
+QUESTION: What computer alarm did the Apollo 11 crew report during the powered descent, and how did Mission Control respond?
+EXPECTED: During the descent the crew reported a 1202 program alarm and asked for a reading on it; Mission Control (CAPCOM) answered that they were GO on that alarm, so the descent continued.
+EVIDENCE: apollo11/a11transcript_tec (GET 04 06 38 30 to 04 06 38 53)
+
+ID: q05
+CATEGORY: emergency
+MISSION: apollo_13
+QUESTION: What problem did the Apollo 13 crew report around 55 hours 55 minutes into the mission?
+EXPECTED: The crew reported "Houston, we've had a problem" with a Main B bus undervolt alarm and a large bang. The pressure in the service module liquid oxygen tank number 2 dropped rapidly and fuel cells 1 and 3 failed shortly afterwards.
+EVIDENCE: apollo13/AS13_TEC (GET 02 07 55 35); apollo13/AS13_PAO (Apollo Control 65 hours 45 minutes summary)
+
+ID: q06
+CATEGORY: emergency
+MISSION: apollo_13
+QUESTION: How did the Apollo 13 crew and Mission Control decide to bring the crew home after the oxygen tank failure?
+EXPECTED: The lunar landing was scrubbed and the mission became a lunar fly-by (deep space abort). Because of the increased load on fuel cell 2 and the dropping pressure in the remaining oxygen tank, the lunar module was used as a lifeboat, using its consumables for life support, and a descent propulsion system burn at about 61 hours 30 minutes put the spacecraft back on a free return trajectory.
+EVIDENCE: apollo13/AS13_PAO (Apollo Control 65 hours 45 minutes summary)
+
+ID: q07
+CATEGORY: crew
+MISSION: apollo_13
+QUESTION: Who flew on Apollo 13?
+EXPECTED: Commander Jim Lovell, Command Module Pilot Jack Swigert and Lunar Module Pilot Fred Haise.
+EVIDENCE: apollo13/AS13_PAO (launch commentary)
+
+ID: q08
+CATEGORY: disaster analysis
+MISSION: challenger
+QUESTION: What did the public affairs commentary report in the moments after the Challenger throttled up during ascent?
+EXPECTED: About 1 minute 15 seconds after launch, shortly after "Challenger, go with throttle up", the commentator said flight controllers were looking very carefully at the situation, then "Obviously a major malfunction", "We have no downlink", and reported that the flight dynamics officer said the vehicle had exploded; contingency procedures were put into effect and recovery forces were checked.
+EVIDENCE: challenger/108-AAG_STS-51L_Mission_Audio_transcript ([146:26] to [147:09])
+
+ID: q09
+CATEGORY: crew
+MISSION: challenger
+QUESTION: Who were the crew members of the Challenger STS-51L mission?
+EXPECTED: Commander Francis "Dick" Scobee, pilot Michael Smith, mission specialists Judith Resnik, Ellison Onizuka and Ronald McNair, payload specialist Greg Jarvis, and teacher-in-space participant Christa McAuliffe.
+EVIDENCE: challenger/107-AAG_STS-51L_Mission_Audio_transcript ([28:51]); challenger/108 ([20:14])

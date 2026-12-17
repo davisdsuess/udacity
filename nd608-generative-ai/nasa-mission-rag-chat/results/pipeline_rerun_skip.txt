@@ -1,0 +1,48 @@
+2026-12-10 14:22:40,225 - INFO - Initializing ChromaDB Embedding Pipeline...
+2026-12-10 14:22:40,561 - INFO - Collection 'nasa_space_missions_text' at './chroma_db_openai' (17872 documents, model=text-embedding-3-small, chunk_size=500, chunk_overlap=100)
+2026-12-10 14:22:40,561 - INFO - Starting text data processing with update mode: skip
+2026-12-10 14:22:40,561 - INFO - Scanning directory: data_text/apollo11
+2026-12-10 14:22:40,561 - INFO - Found 6 text files in apollo11
+2026-12-10 14:22:40,561 - INFO - Scanning directory: data_text/apollo13
+2026-12-10 14:22:40,562 - INFO - Found 3 text files in apollo13
+2026-12-10 14:22:40,562 - INFO - Scanning directory: data_text/challenger
+2026-12-10 14:22:40,562 - INFO - Found 3 text files in challenger
+2026-12-10 14:22:40,562 - INFO - Total text files to process: 12
+2026-12-10 14:22:40,562 - INFO - Files by mission:
+2026-12-10 14:22:40,562 - INFO -   apollo_11: 6 files
+2026-12-10 14:22:40,562 - INFO -   apollo_13: 3 files
+2026-12-10 14:22:40,562 - INFO -   challenger: 3 files
+2026-12-10 14:22:40,562 - INFO - [1/12] Processing data_text/apollo11/19900066485_textract_full_text.txt
+2026-12-10 14:22:40,572 - INFO - [2/12] Processing data_text/apollo11/NASA_NTRS_Archive_19710015566_textract_full_text.txt
+2026-12-10 14:22:40,582 - INFO - [3/12] Processing data_text/apollo11/a11transcript_pao_textract_full_text.txt
+2026-12-10 14:22:40,605 - INFO - [4/12] Processing data_text/apollo11/a11transcript_tec_textract_full_text.txt
+2026-12-10 14:22:40,623 - INFO - [5/12] Processing data_text/apollo11/Apollo_11_Flight_Plan_HSK_textract_full_text.txt
+2026-12-10 14:22:40,629 - INFO - [6/12] Processing data_text/apollo11/a11transscript_cm_textract_full_text.txt
+2026-12-10 14:22:40,635 - INFO - [7/12] Processing data_text/apollo13/AS13_PAO_textract_full_text.txt
+2026-12-10 14:22:40,662 - INFO - [8/12] Processing data_text/apollo13/AS13_TEC_textract_full_text.txt
+2026-12-10 14:22:40,685 - INFO - [9/12] Processing data_text/apollo13/AS13_CM_textract_full_text.txt
+2026-12-10 14:22:40,687 - INFO - [10/12] Processing data_text/challenger/109-AAG_STS-51L_Mission_Audio_transcript.txt
+2026-12-10 14:22:40,690 - INFO - [11/12] Processing data_text/challenger/108-AAG_STS-51L_Mission_Audio_transcript.txt
+2026-12-10 14:22:40,693 - INFO - [12/12] Processing data_text/challenger/107-AAG_STS-51L_Mission_Audio_transcript.txt
+2026-12-10 14:22:40,697 - INFO - ============================================================
+2026-12-10 14:22:40,697 - INFO - PROCESSING COMPLETE
+2026-12-10 14:22:40,697 - INFO - ============================================================
+2026-12-10 14:22:40,697 - INFO - Files processed: 12
+2026-12-10 14:22:40,697 - INFO - Total chunks created: 17872
+2026-12-10 14:22:40,697 - INFO - Documents added to collection: 0
+2026-12-10 14:22:40,697 - INFO - Documents updated in collection: 0
+2026-12-10 14:22:40,697 - INFO - Documents skipped (already exist): 17872
+2026-12-10 14:22:40,698 - INFO - Errors: 0
+2026-12-10 14:22:40,698 - INFO - Processing time: 0.14 seconds
+2026-12-10 14:22:40,698 - INFO - 
+Mission breakdown:
+2026-12-10 14:22:40,698 - INFO -   apollo_11: 6 files, 9598 chunks
+2026-12-10 14:22:40,698 - INFO -     Added: 0, Updated: 0, Skipped: 9598
+2026-12-10 14:22:40,698 - INFO -   apollo_13: 3 files, 7101 chunks
+2026-12-10 14:22:40,698 - INFO -     Added: 0, Updated: 0, Skipped: 7101
+2026-12-10 14:22:40,698 - INFO -   challenger: 3 files, 1173 chunks
+2026-12-10 14:22:40,698 - INFO -     Added: 0, Updated: 0, Skipped: 1173
+2026-12-10 14:22:40,699 - INFO - 
+Collection: nasa_space_missions_text
+2026-12-10 14:22:40,699 - INFO - Total documents in collection: 17872
+2026-12-10 14:22:40,699 - INFO - Pipeline completed successfully!

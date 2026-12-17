@@ -1,0 +1,69 @@
+2026-12-10 14:08:12,409 - INFO - Initializing ChromaDB Embedding Pipeline...
+2026-12-10 14:08:12,530 - INFO - Collection 'nasa_space_missions_text' at './chroma_db_openai' (0 documents, model=text-embedding-3-small, chunk_size=500, chunk_overlap=100)
+2026-12-10 14:08:12,530 - INFO - Starting text data processing with update mode: skip
+2026-12-10 14:08:12,531 - INFO - Scanning directory: data_text/apollo11
+2026-12-10 14:08:12,531 - INFO - Found 6 text files in apollo11
+2026-12-10 14:08:12,531 - INFO - Scanning directory: data_text/apollo13
+2026-12-10 14:08:12,531 - INFO - Found 3 text files in apollo13
+2026-12-10 14:08:12,531 - INFO - Scanning directory: data_text/challenger
+2026-12-10 14:08:12,531 - INFO - Found 3 text files in challenger
+2026-12-10 14:08:12,531 - INFO - Total text files to process: 12
+2026-12-10 14:08:12,531 - INFO - Files by mission:
+2026-12-10 14:08:12,531 - INFO -   apollo_11: 6 files
+2026-12-10 14:08:12,531 - INFO -   apollo_13: 3 files
+2026-12-10 14:08:12,531 - INFO -   challenger: 3 files
+2026-12-10 14:08:12,532 - INFO - [1/12] Processing data_text/apollo11/19900066485_textract_full_text.txt
+2026-12-10 14:08:33,315 - INFO - [2/12] Processing data_text/apollo11/NASA_NTRS_Archive_19710015566_textract_full_text.txt
+2026-12-10 14:09:18,954 - INFO - [3/12] Processing data_text/apollo11/a11transcript_pao_textract_full_text.txt
+2026-12-10 14:10:13,733 - INFO - [4/12] Processing data_text/apollo11/a11transcript_tec_textract_full_text.txt
+2026-12-10 14:10:37,313 - INFO - [5/12] Processing data_text/apollo11/Apollo_11_Flight_Plan_HSK_textract_full_text.txt
+2026-12-10 14:10:43,882 - INFO - [6/12] Processing data_text/apollo11/a11transscript_cm_textract_full_text.txt
+2026-12-10 14:10:53,286 - INFO - [7/12] Processing data_text/apollo13/AS13_PAO_textract_full_text.txt
+2026-12-10 14:11:31,069 - INFO - [8/12] Processing data_text/apollo13/AS13_TEC_textract_full_text.txt
+2026-12-10 14:12:01,822 - INFO - [9/12] Processing data_text/apollo13/AS13_CM_textract_full_text.txt
+2026-12-10 14:12:03,773 - INFO - [10/12] Processing data_text/challenger/109-AAG_STS-51L_Mission_Audio_transcript.txt
+2026-12-10 14:12:07,480 - INFO - [11/12] Processing data_text/challenger/108-AAG_STS-51L_Mission_Audio_transcript.txt
+2026-12-10 14:12:11,457 - INFO - [12/12] Processing data_text/challenger/107-AAG_STS-51L_Mission_Audio_transcript.txt
+2026-12-10 14:12:16,104 - INFO - ============================================================
+2026-12-10 14:12:16,104 - INFO - PROCESSING COMPLETE
+2026-12-10 14:12:16,104 - INFO - ============================================================
+2026-12-10 14:12:16,104 - INFO - Files processed: 12
+2026-12-10 14:12:16,104 - INFO - Total chunks created: 17872
+2026-12-10 14:12:16,104 - INFO - Documents added to collection: 17872
+2026-12-10 14:12:16,104 - INFO - Documents updated in collection: 0
+2026-12-10 14:12:16,104 - INFO - Documents skipped (already exist): 0
+2026-12-10 14:12:16,104 - INFO - Errors: 0
+2026-12-10 14:12:16,104 - INFO - Processing time: 243.57 seconds
+2026-12-10 14:12:16,104 - INFO - 
+Mission breakdown:
+2026-12-10 14:12:16,104 - INFO -   apollo_11: 6 files, 9598 chunks
+2026-12-10 14:12:16,104 - INFO -     Added: 9598, Updated: 0, Skipped: 0
+2026-12-10 14:12:16,104 - INFO -   apollo_13: 3 files, 7101 chunks
+2026-12-10 14:12:16,104 - INFO -     Added: 7101, Updated: 0, Skipped: 0
+2026-12-10 14:12:16,105 - INFO -   challenger: 3 files, 1173 chunks
+2026-12-10 14:12:16,105 - INFO -     Added: 1173, Updated: 0, Skipped: 0
+2026-12-10 14:12:16,129 - INFO - 
+Collection: nasa_space_missions_text
+2026-12-10 14:12:16,130 - INFO - Total documents in collection: 17872
+2026-12-10 14:12:16,130 - INFO - 
+Testing query: 'What happened to the oxygen tank on Apollo 13?'
+2026-12-10 14:12:16,810 - INFO - Found 5 results:
+2026-12-10 14:12:16,810 - INFO - Result 1: oxygen from the lunar module.
+CAPCOM
+Apollo 13, how do you read.
+CAP COM Okay, 13, this is HOuston. It appears that
+we are losing 02 flow -
+END OF TAPE
+
+--- PAGE 242 ---
+APOLLO 13 MISSION COMMENTARY 4...
+2026-12-10 14:12:16,810 - INFO - Result 2:  shoot with Apollo 13 crew, closely watching oxygen
+quantities and pressures in the command module. Isolating
+the search tank leaves oxygen for entry if this should become
+necessary. Also, if necessar...
+2026-12-10 14:12:16,810 - INFO - Result 3: .17 pounds of oxygen in the descent
+stage, 2.25 pounds is ascent tank 1, 2.67 pounds ascent tank 2.
+Water quantities: Descent 51.9 pounds; ascent tank 1, 42.1;
+ascent tank 2, 42.1 pounds; cabin pressu...
+2026-12-10 14:12:16,810 - INFO - Pipeline completed successfully!
+exit 0
