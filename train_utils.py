@@ -8,7 +8,8 @@ import _pickle as pickle
 from keras import backend as K
 from keras.models import Model
 from keras.layers import (Input, Lambda)
-from keras.optimizers import SGD
+# Keras >= 2.11: the legacy optimizer still supports the original `decay` argument
+from keras.optimizers.legacy import SGD, Adam
 from keras.callbacks import ModelCheckpoint   
 import os
 
@@ -37,12 +38,19 @@ def train_model(input_to_softmax,
                 minibatch_size=20,
                 spectrogram=True,
                 mfcc_dim=13,
-                optimizer=SGD(lr=0.02, decay=1e-6, momentum=0.9, nesterov=True, clipnorm=5),
+                optimizer=None,
                 epochs=20,
                 verbose=1,
                 sort_by_duration=False,
                 max_duration=10.0):
     
+    # a fresh optimizer per call (a default instance would be shared between models)
+    # NOTE: with TensorFlow 2 / Keras 2.14 the original SGD(lr=0.02, momentum=0.9, clipnorm=5)
+    # let the ReLU recurrent layers explode and produced NaN losses after a few epochs.
+    # Adam with a smaller step size and gradient clipping trains all models stably.
+    if optimizer is None:
+        optimizer = Adam(learning_rate=0.001, clipnorm=1.0)
+
     # create a class instance for obtaining batches of data
     audio_gen = AudioGenerator(minibatch_size=minibatch_size, 
         spectrogram=spectrogram, mfcc_dim=mfcc_dim, max_duration=max_duration,
@@ -68,10 +76,11 @@ def train_model(input_to_softmax,
         os.makedirs('results')
 
     # add checkpointer
-    checkpointer = ModelCheckpoint(filepath='results/'+save_model_path, verbose=0)
+    # (weights only: the CTC wrapper uses Python lambdas that cannot be serialized as a full model)
+    checkpointer = ModelCheckpoint(filepath='results/'+save_model_path, save_weights_only=True, verbose=0)
 
     # train the model
-    hist = model.fit_generator(generator=audio_gen.next_train(), steps_per_epoch=steps_per_epoch,
+    hist = model.fit(audio_gen.next_train(), steps_per_epoch=steps_per_epoch,
         epochs=epochs, validation_data=audio_gen.next_valid(), validation_steps=validation_steps,
         callbacks=[checkpointer], verbose=verbose)
 

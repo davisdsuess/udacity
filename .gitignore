@@ -5,3 +5,10 @@ __pycache__/
 *.tar.gz
 *.pyc
 *.json
+# local data and environment
+.venv/
+LibriSpeech/
+*.tar.gz
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
